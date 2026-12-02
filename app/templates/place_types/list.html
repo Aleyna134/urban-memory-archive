@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Place types{% endblock %}
+{% block content %}
+<h1>Place types</h1>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Code</th><th>Name</th><th>Status</th><th>Places</th><th>Detail fields</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for type in types %}
+    <tr>
+      <td><code>{{ type.code }}</code></td>
+      <td>{{ type.name }}</td>
+      <td>
+        {% if type.is_active %}<span class="badge badge-active">active</span>
+        {% else %}<span class="badge badge-inactive">inactive</span>{% endif %}
+      </td>
+      <td class="num">{{ type.place_count }}</td>
+      <td class="num">{{ type.field_count }}</td>
+      <td><a href="{{ url_for('place_types.show_type', place_type_id=type.place_type_id) }}">Open</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">There are no place types yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Add a place type</h2>
+{% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+<form class="stacked" method="post" action="{{ url_for('place_types.add_type') }}">
+  <label>Code
+    <input type="text" name="code" value="{{ form.get('code', '') }}" required>
+    <span class="hint">Lowercase letters, digits and underscores, starting with a letter (for example <code>bookshop</code>). It cannot be changed later.</span>
+  </label>
+  <label>Name
+    <input type="text" name="name" value="{{ form.get('name', '') }}" required>
+  </label>
+  <div class="actions"><button>Add type</button></div>
+</form>
+{% endblock %}

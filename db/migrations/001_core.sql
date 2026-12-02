@@ -55,7 +55,7 @@ CREATE TABLE place_type (
     -- code is used to derive the subtype detail table name (see 004), so it is
     -- restricted to a safe identifier shape at the database level.
     code          text NOT NULL UNIQUE CHECK (code ~ '^[a-z][a-z0-9_]{1,30}$'),
-    name          text NOT NULL,
+    name          text NOT NULL CONSTRAINT place_type_name_check CHECK (btrim(name) <> ''),
     detail_table  name UNIQUE,               -- set by add_detail_field(), never by the app
     is_active     boolean NOT NULL DEFAULT true,
     -- The detail table name is executed as an identifier by the functions in

@@ -1,0 +1,29 @@
+-- feature: place_types
+-- owner: Yildiz
+-- category: DML
+-- author: agent
+-- description: Stores or clears one subtype detail value of a place.
+--
+-- Parameters
+--   :place_id        the place
+--   :place_type_id   the type whose detail table holds the field
+--   :field_id        a field defined for that type
+--   :value           the value as text, exactly as typed in the form; NULL
+--                    clears it
+--
+-- Result: the function returns void, so there is nothing to read; call it
+-- with db.execute.
+--
+-- set_place_detail inserts the place's row in the detail table or updates the
+-- existing one (INSERT ... ON CONFLICT DO UPDATE). The text is cast to the
+-- field's type by PostgreSQL, so '12' becomes an integer and 'true' a boolean.
+-- :value is cast to text here so the function is found even when the caller
+-- passes a number instead of a string.
+--
+-- Rejected by the database:
+--   a value that is not valid for the field's type
+--   (e.g. 'twelve' for an integer)                        -> InvalidTextRepresentation
+--   the field is not defined for the type                 -> ForeignKeyViolation
+--   the place does not exist, is merged, or has never had
+--   the type                                              -> CheckViolation
+SELECT set_place_detail(:place_id, :place_type_id, :field_id, :value::text);

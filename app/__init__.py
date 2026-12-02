@@ -24,10 +24,11 @@ def create_app() -> Flask:
     auth.init_app(app)
     periods.init_app(app)
 
-    from .blueprints import home, users
+    from .blueprints import home, place_types, users
 
     app.register_blueprint(home.bp)
     app.register_blueprint(users.bp)
+    app.register_blueprint(place_types.bp)
 
     @app.errorhandler(403)
     def forbidden(error):

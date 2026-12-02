@@ -12,15 +12,18 @@ Periods are given with the same keyword arguments everywhere:
 from __future__ import annotations
 
 import itertools
+import uuid
 from contextlib import contextmanager
 
 import pytest
 
 _counter = itertools.count(1)
+_run = uuid.uuid4().hex[:6]
 
 
 def unique(prefix: str) -> str:
-    return f"{prefix}_{next(_counter)}"
+    """A name no other test, and no other test run in progress, uses."""
+    return f"{prefix}_{_run}_{next(_counter)}"
 
 
 @contextmanager
@@ -181,3 +184,21 @@ def make_submission(conn, submitted_by, place_ids=(), kind="memory", title=None,
             (decision, reviewer_id, submission_id),
         )
     return submission_id
+
+
+def review_submission(conn, submission_id, reviewer_id, decision="approved", note=None) -> None:
+    """Decide a pending submission through the normal review transition, with a note."""
+    conn.execute(
+        "UPDATE submission SET status = %s, reviewed_by = %s, review_note = %s "
+        "WHERE submission_id = %s",
+        (decision, reviewer_id, note, submission_id),
+    )
+
+
+def merge_places(conn, source_id, target_id, actor_id, note=None) -> int:
+    """Merge source into target with the database function; returns the merge_id."""
+    row = conn.execute(
+        "SELECT merge_places(%s, %s, %s, %s) AS merge_id",
+        (source_id, target_id, actor_id, note),
+    ).fetchone()
+    return row["merge_id"]

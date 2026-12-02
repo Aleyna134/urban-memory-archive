@@ -300,6 +300,10 @@ BEGIN
         INSERT INTO submission (submitted_by, kind, title) VALUES (pg_temp.uid('t_contrib'), 'photo', 'empty');
         RAISE EXCEPTION 'TEST FAILED: submission without body or file accepted';
     EXCEPTION WHEN check_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO submission (submitted_by, kind, title, body) VALUES (pg_temp.uid('t_contrib'), 'photo', 'blank', '   ');
+        RAISE EXCEPTION 'TEST FAILED: submission with blank text and no file accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
 END $$;
 
 -- ------------------------------------------------------------------ 6. merge
@@ -654,6 +658,11 @@ DECLARE
     t bigint;
     n int;
 BEGIN
+    -- start from a database where nothing optional exists yet, whatever the
+    -- seed data or an earlier demonstration created
+    PERFORM drop_managed_index(index_code, pg_temp.uid('t_admin')) FROM managed_index_status WHERE is_created;
+    PERFORM drop_report_view(view_code, pg_temp.uid('t_admin')) FROM report_view_status WHERE is_published;
+
     PERFORM create_managed_index('place_name_trgm', pg_temp.uid('t_admin'));
     PERFORM pg_temp.ok((SELECT is_created FROM managed_index_status WHERE index_code = 'place_name_trgm'),
                        'managed index reported as created');
@@ -734,17 +743,17 @@ BEGIN
 
     -- possible until 2012, certain until 2010: the 20-year window must show both
     SELECT count(*) INTO n FROM read_report_view('type_trend') v
-    WHERE v ->> 'place_type' = 'Cinema' AND (v ->> 'year')::int = 2009
+    WHERE v ->> 'neighbourhood' = 'T-Kızılay' AND v ->> 'place_type' = 'Cinema' AND (v ->> 'year')::int = 2009
       AND (v ->> 'confirmed_count')::int = 2 AND (v ->> 'possible_count')::int = 0;
     PERFORM pg_temp.ok(n = 1, 'type_trend counts both cinemas as confirmed in 2009');
     SELECT count(*) INTO n FROM read_report_view('type_trend') v
-    WHERE v ->> 'place_type' = 'Cinema' AND (v ->> 'year')::int = 2011
+    WHERE v ->> 'neighbourhood' = 'T-Kızılay' AND v ->> 'place_type' = 'Cinema' AND (v ->> 'year')::int = 2011
       AND (v ->> 'confirmed_count')::int = 1 AND (v ->> 'possible_count')::int = 1;
     PERFORM pg_temp.ok(n = 1, 'type_trend counts the uncertain cinema as only possible in 2011');
 
     -- the converted place is a cinema up to 2014 and a bookstore from 2015
     SELECT count(*) INTO n FROM read_report_view('type_trend') v
-    WHERE v ->> 'place_type' = 'Cinema' AND (v ->> 'year')::int >= 2015;
+    WHERE v ->> 'neighbourhood' = 'T-Kızılay' AND v ->> 'place_type' = 'Cinema' AND (v ->> 'year')::int >= 2015;
     PERFORM pg_temp.ok(n = 0, 'type_trend has no cinema after both cinemas ended');
     SELECT count(*) INTO n FROM read_report_view('type_trend') v
     WHERE v ->> 'place_type' = 'Test bookstore' AND (v ->> 'year')::int IN (2014, 2015, 2016)

@@ -1,0 +1,31 @@
+-- feature: place_types
+-- owner: Yildiz
+-- category: DDL
+-- author: agent
+-- description: Adds a catalog field to a place type as a real column of its detail table, creating the table on first use.
+--
+-- Parameters
+--   :place_type_id   the type that gets the field
+--   :field_id        a field_id from detail_field_catalog (never a column name)
+--   :actor_id        the admin doing it
+--
+-- Result: one row
+--   detail_table   the table that now has the column (place_detail_<code>)
+--
+-- The DDL itself runs inside the database function add_detail_field. The
+-- function takes only ids; the column name and type come from
+-- detail_field_catalog and the table name from place_type.code, both
+-- restricted by CHECK constraints and quoted with format('%I'), so no user
+-- input ever becomes an identifier. In one transaction it creates the table
+-- when needed (with a trigger that freezes merged places), runs ALTER TABLE ...
+-- ADD COLUMN, records the field in place_type_detail_field and writes a
+-- detail_field_added entry to moderation_log. DDL is transactional in
+-- PostgreSQL, so if any step fails, the table and column disappear too.
+--
+-- Rejected by the database:
+--   the actor is not an active admin                      -> InsufficientPrivilege
+--   the type does not exist, or the field is not in the
+--   catalog                                               -> ForeignKeyViolation
+--   the type is deactivated                               -> CheckViolation
+--   the field is already defined for the type             -> UniqueViolation
+SELECT add_detail_field(:place_type_id, :field_id, :actor_id) AS detail_table;

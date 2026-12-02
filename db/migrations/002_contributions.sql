@@ -126,7 +126,8 @@ CREATE TABLE submission (
     reviewed_at          timestamptz,
     review_note          text,
 
-    CONSTRAINT submission_has_content_ck CHECK (body IS NOT NULL OR file_path IS NOT NULL),
+    CONSTRAINT submission_has_content_ck CHECK
+        (nullif(btrim(body), '') IS NOT NULL OR nullif(btrim(file_path), '') IS NOT NULL),
     CONSTRAINT submission_source_date_ck CHECK
         (source_date_earliest IS NULL OR source_date_latest IS NULL
          OR source_date_earliest <= source_date_latest),

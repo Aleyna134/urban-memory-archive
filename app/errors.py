@@ -11,19 +11,20 @@ from psycopg import errors
 
 CONSTRAINT_MESSAGES = {
     "place_name_no_overlap":
-        "This place already has an exactly dated primary name in that period. "
+        "This place already has a primary name that is certain in that period. "
         "Adjust the dates, or mark the name as an alias.",
     "place_address_no_overlap":
-        "This place already has an exactly dated address in that period.",
+        "This place already has an address that is certain in that period.",
     "place_type_assignment_no_overlap":
-        "This place already has an exactly dated type in that period.",
+        "This place already has a type that is certain in that period.",
     "app_user_username_uq": "That username is already taken.",
     "app_user_email_uq": "That e-mail address is already registered.",
     "app_user_email_check": "Enter a valid e-mail address.",
-    "app_user_username_check": "Enter a username.",
+    "app_user_username_check": "A username cannot be empty or contain spaces.",
     "place_type_code_check":
         "A type code starts with a lowercase letter and contains only lowercase "
         "letters, digits and underscores (2–31 characters).",
+    "place_type_name_check": "Enter a name for the place type.",
     "place_type_code_key": "A place type with that code already exists.",
     "submission_has_content_ck": "A submission needs a text, an uploaded file, or both.",
     "submission_source_date_ck": "The earliest source date is after the latest one.",
