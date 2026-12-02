@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My submissions{% endblock %}
+{% block content %}
+<h1>My submissions</h1>
+<p class="lead">Memories and sources you submitted. A curator reviews each one before it is public.</p>
+<p><a class="button" href="{{ url_for('submissions.new_submission') }}">Submit a memory</a></p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Title</th><th>Kind</th><th>Places</th><th>Status</th><th>Submitted</th><th>Reviewed</th><th>Review note</th></tr>
+  </thead>
+  <tbody>
+    {% for submission in submissions %}
+    <tr>
+      <td><a href="{{ url_for('submissions.show_submission', submission_id=submission.submission_id) }}">{{ submission.title }}</a></td>
+      <td>{{ kinds[submission.kind] }}</td>
+      <td>
+        {% for place in submission.places %}
+          <a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>{{ ", " if not loop.last }}
+        {% endfor %}
+      </td>
+      <td><span class="badge badge-{{ submission.status }}">{{ submission.status }}</span></td>
+      <td>{{ submission.submitted_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>
+        {% if submission.reviewed_at %}
+          {{ submission.reviewed_at.strftime("%Y-%m-%d %H:%M") }}{% if submission.reviewer_username %} by {{ submission.reviewer_username }}{% endif %}
+        {% endif %}
+      </td>
+      <td>{{ submission.review_note or "" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">You have not submitted anything yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

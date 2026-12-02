@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Submit a memory{% endblock %}
+{% block content %}
+<h1>Submit a memory or source</h1>
+<p class="lead">Share a memory, an oral account, a photo, a document or a newspaper clipping about places in the archive. A curator reviews it before it is public.</p>
+
+{% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+
+<form class="stacked" method="post" enctype="multipart/form-data">
+  <label>Kind
+    <select name="kind" required>
+      {% for value, label in kinds.items() %}
+        <option value="{{ value }}" {{ "selected" if form.get("kind") == value }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Title
+    <input type="text" name="title" value="{{ form.get('title', '') }}" required>
+  </label>
+  <label>Text
+    <textarea name="body">{{ form.get('body', '') }}</textarea>
+  </label>
+  <label>File (optional: jpg, png, gif, webp, pdf or txt)
+    <input type="file" name="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt">
+  </label>
+  <p class="hint">A submission needs a text, a file, or both. A file chosen before an error has to be chosen again.</p>
+
+  <fieldset>
+    <legend>When does it date from? (optional)</legend>
+    <div class="actions">
+      <label>Earliest
+        <input type="date" name="source_date_earliest" value="{{ form.get('source_date_earliest', '') }}">
+      </label>
+      <label>Latest
+        <input type="date" name="source_date_latest" value="{{ form.get('source_date_latest', '') }}">
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="place-picker" data-search-url="/api/places/search">
+    <legend>Places it is about</legend>
+    <ul class="chosen-places" id="chosen-places">
+      {% for place in chosen_places %}
+      <li>
+        <input type="hidden" name="place_id" value="{{ place.place_id }}">
+        <span>{{ place.name or "Place " ~ place.place_id }}{% if place.neighbourhood %}, {{ place.neighbourhood }}{% endif %}{% if place.review_status == "pending" %} (awaiting review){% endif %}</span>
+        <button type="button" class="link-button remove-place">Remove</button>
+      </li>
+      {% endfor %}
+    </ul>
+    <label>Search for a place to add
+      <input type="search" id="place-search" autocomplete="off" placeholder="a name, a former name">
+    </label>
+    <ul class="place-results" id="place-results"></ul>
+    <p class="hint">Search by any name the place has had, then choose it from the results.</p>
+  </fieldset>
+
+  <div class="actions"><button>Submit</button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='place_picker.js') }}"></script>
+{% endblock %}
