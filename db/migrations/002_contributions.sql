@@ -90,6 +90,16 @@ BEGIN
 END;
 $$;
 
+-- A statement that sets the status of an already decided row is refused even
+-- when it repeats the same decision: a decision is taken once.
+CREATE FUNCTION trg_review_once() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION '% was already reviewed; a decision cannot be made twice', TG_TABLE_NAME
+        USING ERRCODE = 'check_violation';
+END;
+$$;
+
 CREATE FUNCTION trg_place_review_after() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
@@ -101,6 +111,9 @@ $$;
 
 CREATE TRIGGER place_review_before BEFORE INSERT OR UPDATE ON place
     FOR EACH ROW EXECUTE FUNCTION trg_review_before();
+CREATE TRIGGER place_review_once BEFORE UPDATE OF review_status ON place
+    FOR EACH ROW WHEN (OLD.review_status <> 'pending')
+    EXECUTE FUNCTION trg_review_once();
 CREATE TRIGGER place_review_after AFTER UPDATE OF review_status ON place
     FOR EACH ROW WHEN (OLD.review_status IS DISTINCT FROM NEW.review_status)
     EXECUTE FUNCTION trg_place_review_after();
@@ -147,6 +160,9 @@ $$;
 
 CREATE TRIGGER submission_review_before BEFORE INSERT OR UPDATE ON submission
     FOR EACH ROW EXECUTE FUNCTION trg_review_before();
+CREATE TRIGGER submission_review_once BEFORE UPDATE OF status ON submission
+    FOR EACH ROW WHEN (OLD.status <> 'pending')
+    EXECUTE FUNCTION trg_review_once();
 CREATE TRIGGER submission_review_after AFTER UPDATE OF status ON submission
     FOR EACH ROW WHEN (OLD.status IS DISTINCT FROM NEW.status)
     EXECUTE FUNCTION trg_submission_review_after();

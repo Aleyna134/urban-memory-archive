@@ -1,0 +1,58 @@
+{#
+  Input groups shared by the new-place form, the add forms and the row edit
+  pages. `values` holds what the inputs start with: the posted form after an
+  error, a stored row when editing, or an empty dict.
+#}
+{% macro name_fields(values) %}
+<label>Name
+  <input type="text" name="name" value="{{ values.get('name') or '' }}" required>
+</label>
+<label class="inline">
+  <input type="checkbox" name="alias" value="1" {{ "checked" if values.get("alias") or values.get("is_primary") == false }}>
+  This is an alias, not the place's main name
+</label>
+{% endmacro %}
+
+{% macro address_fields(values, neighbourhoods) %}
+<div class="coordinate-picker" data-coordinate-picker>
+  <label>Neighbourhood
+    <select name="neighbourhood_id" required>
+      <option value="">Choose a neighbourhood</option>
+      {% for district, items in neighbourhoods|groupby("district") %}
+        <optgroup label="{{ district }}">
+          {% for item in items %}
+            <option value="{{ item.neighbourhood_id }}" {{ "selected" if values.get("neighbourhood_id")|string == item.neighbourhood_id|string }}>{{ item.name }}</option>
+          {% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Street address (optional)
+    <input type="text" name="address_text" value="{{ values.get('address_text') or '' }}">
+  </label>
+  <div class="coordinates">
+    <label>Latitude
+      <input type="text" inputmode="decimal" name="latitude" value="{{ values.get('latitude') if values.get('latitude') is not none else '' }}" data-latitude required>
+    </label>
+    <label>Longitude
+      <input type="text" inputmode="decimal" name="longitude" value="{{ values.get('longitude') if values.get('longitude') is not none else '' }}" data-longitude required>
+    </label>
+  </div>
+  <div class="picker-map" data-picker-map role="application" aria-label="Map for picking the location"></div>
+  <p class="hint">Click the map to set the coordinates, or type them.</p>
+</div>
+{% endmacro %}
+
+{% macro type_fields(values, place_types, kept=none) %}
+<label>Type
+  <select name="place_type_id" required>
+    <option value="">Choose a type</option>
+    {% if kept and not kept.type_is_active %}
+      <option value="{{ kept.place_type_id }}" selected>{{ kept.type_name }} (inactive)</option>
+    {% endif %}
+    {% for item in place_types %}
+      <option value="{{ item.place_type_id }}" {{ "selected" if values.get("place_type_id")|string == item.place_type_id|string }}>{{ item.name }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}

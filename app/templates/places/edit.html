@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "_period_form.html" import period_fields %}
+{% from "places/_fields.html" import name_fields, address_fields, type_fields %}
+{% set title = place.current_name or "Place " ~ place.place_id %}
+{% block title %}Edit {{ title }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% macro row_actions(kind, place_id, row_id, label) %}
+  <a class="button small secondary" href="{{ url_for('places.edit_row', place_id=place_id, kind=kind, row_id=row_id) }}">Edit</a>
+  <form class="inline" method="post" action="{{ url_for('places.delete_row', place_id=place_id, kind=kind, row_id=row_id) }}">
+    <button class="small danger" aria-label="Delete {{ label }}">Delete</button>
+  </form>
+{% endmacro %}
+{% block content %}
+<h1>Edit {{ title }}
+  <span class="badge badge-{{ place.status }}">{{ place.status }}</span>
+  <span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>
+</h1>
+<p><a href="/places/{{ place.place_id }}">View the public page</a> · <a href="{{ url_for('places.my_places') }}">My places</a></p>
+
+{% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+
+<section class="panel">
+  <h2>Lifetime and description</h2>
+  <form class="stacked" method="post" action="{{ url_for('places.save_place', place_id=place.place_id) }}">
+    <label>Description
+      <textarea name="description">{{ form.get('description') if failed == "lifetime" else (place.description or "") }}</textarea>
+    </label>
+    {{ period_fields("Lifetime", period_values.get("lifetime_"), prefix="lifetime_") }}
+    <div class="actions"><button>Save</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Names</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th></th><th>Period</th><th></th></tr></thead>
+    <tbody>
+      {% for row in names %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{% if row.is_primary %}<span class="badge badge-active">primary</span>{% else %}<span class="badge badge-alias">alias</span>{% endif %}</td>
+        <td>{{ row|period }}</td>
+        <td class="actions">{{ row_actions("names", place.place_id, row.place_name_id, row.name) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">No names yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <h3>Add a name</h3>
+  <form class="stacked" method="post" action="{{ url_for('places.add_row', place_id=place.place_id, kind='names') }}">
+    {{ name_fields(form if failed == "names" else {}) }}
+    {{ period_fields("When was this name in use?", period_values.get("name_"), prefix="name_") }}
+    <div class="actions"><button>Add name</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Addresses</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Neighbourhood</th><th>Street address</th><th>Coordinates</th><th>Period</th><th></th></tr></thead>
+    <tbody>
+      {% for row in addresses %}
+      <tr>
+        <td>{{ row.neighbourhood_name }}, {{ row.district }}</td>
+        <td>{{ row.address_text or "" }}</td>
+        <td>{{ "%.5f"|format(row.latitude) }}, {{ "%.5f"|format(row.longitude) }}</td>
+        <td>{{ row|period }}</td>
+        <td class="actions">{{ row_actions("addresses", place.place_id, row.place_address_id, "address") }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No addresses yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <h3>Add an address</h3>
+  <form class="stacked" method="post" action="{{ url_for('places.add_row', place_id=place.place_id, kind='addresses') }}">
+    {{ address_fields(form if failed == "addresses" else {}, neighbourhoods) }}
+    {{ period_fields("When was the place at this address?", period_values.get("address_"), prefix="address_") }}
+    <div class="actions"><button>Add address</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Types</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Type</th><th>Period</th><th></th></tr></thead>
+    <tbody>
+      {% for row in types %}
+      <tr>
+        <td>{{ row.type_name }}{% if not row.type_is_active %} <span class="badge badge-inactive">inactive</span>{% endif %}</td>
+        <td>{{ row|period }}</td>
+        <td class="actions">{{ row_actions("types", place.place_id, row.place_type_assignment_id, row.type_name) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="empty">No types yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <h3>Add a type</h3>
+  <form class="stacked" method="post" action="{{ url_for('places.add_row', place_id=place.place_id, kind='types') }}">
+    {{ type_fields(form if failed == "types" else {}, place_types) }}
+    {{ period_fields("When did the place have this type?", period_values.get("type_"), prefix="type_") }}
+    <div class="actions"><button>Add type</button></div>
+  </form>
+</section>
+
+{% if place.current_place_type_id %}
+<section class="panel">
+  <h2>Details of a {{ place.current_type_name|lower }}</h2>
+  {% if details %}
+  <form class="stacked" method="post" action="{{ url_for('places.save_details', place_id=place.place_id) }}">
+    {% for field in details %}
+      {% set key = "detail_" ~ field.field_id %}
+      {% set current = form.get(key) if failed == "details" else field.value %}
+      <label>{{ field.label }}
+        {% if field.data_type == "boolean" %}
+          <select name="{{ key }}">
+            <option value="" {{ "selected" if not current }}>Unknown</option>
+            <option value="true" {{ "selected" if current == "true" }}>Yes</option>
+            <option value="false" {{ "selected" if current == "false" }}>No</option>
+          </select>
+        {% elif field.data_type in ("integer", "numeric") %}
+          <input type="number" name="{{ key }}" value="{{ current or '' }}" {{ 'step=1' if field.data_type == 'integer' else 'step=any' }}>
+        {% elif field.data_type == "date" %}
+          <input type="date" name="{{ key }}" value="{{ current or '' }}">
+        {% else %}
+          <input type="text" name="{{ key }}" value="{{ current or '' }}">
+        {% endif %}
+      </label>
+    {% endfor %}
+    <div class="actions"><button>Save details</button></div>
+  </form>
+  {% else %}
+  <p class="empty">This type has no detail fields.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='coordinate_picker.js') }}"></script>
+{% endblock %}

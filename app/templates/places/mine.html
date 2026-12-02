@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My places{% endblock %}
+{% block content %}
+<h1>My places</h1>
+<p class="lead">Places you added. A place is public once a curator has approved it.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Place</th><th>Added</th><th>Status</th><th>Review</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for place in places %}
+    <tr>
+      <td>
+        {% if place.status == "merged" %}
+          {{ place.current_name or "Place " ~ place.place_id }}
+        {% else %}
+          <a href="/places/{{ place.place_id }}">{{ place.current_name or "Place " ~ place.place_id }}</a>
+        {% endif %}
+      </td>
+      <td>{{ place.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td><span class="badge badge-{{ place.status }}">{{ place.status }}</span></td>
+      <td><span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span></td>
+      <td>
+        {% if place.status == "merged" %}
+          Merged into <a href="/places/{{ place.merged_into_id }}">{{ place.merged_into_name or "place " ~ place.merged_into_id }}</a>
+        {% elif place.editable %}
+          <a href="{{ url_for('places.edit_place', place_id=place.place_id) }}">Edit</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">You have not added any places yet. <a href="{{ url_for('places.new_place') }}">Add one</a>.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

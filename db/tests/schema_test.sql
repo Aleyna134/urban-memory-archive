@@ -277,6 +277,13 @@ BEGIN
     SELECT count(*) INTO n FROM moderation_log WHERE action = 'place_approved' AND target_id = p;
     PERFORM pg_temp.ok(n = 1, 'place approval logged');
 
+    -- repeating the same decision is refused too
+    BEGIN
+        UPDATE submission SET status = 'approved', reviewed_by = pg_temp.uid('t_curator'), review_note = 'ok'
+        WHERE submission_id = s;
+        RAISE EXCEPTION 'TEST FAILED: the same decision was accepted twice';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+
     -- the review record is fixed once the decision is made
     BEGIN
         UPDATE submission SET review_note = 'rewritten' WHERE submission_id = s;

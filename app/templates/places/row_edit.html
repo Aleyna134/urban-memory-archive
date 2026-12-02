@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_period_form.html" import period_fields %}
+{% from "places/_fields.html" import name_fields, address_fields, type_fields %}
+{% block title %}Edit {{ spec.label }}{% endblock %}
+{% block head %}
+  {% if kind == "addresses" %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endif %}
+{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('places.edit_place', place_id=place_id) }}">Back to the place</a></p>
+<h1>Edit {{ spec.label }}</h1>
+
+{% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+
+<form class="stacked" method="post">
+  {% if kind == "names" %}
+    {{ name_fields(form or row) }}
+  {% elif kind == "addresses" %}
+    {{ address_fields(form or row, neighbourhoods) }}
+  {% else %}
+    {{ type_fields(form or row, place_types, kept=row) }}
+  {% endif %}
+  {{ period_fields("When did this apply?", period_values.get(spec.prefix), prefix=spec.prefix) }}
+  <div class="actions">
+    <button>Save</button>
+    <a href="{{ url_for('places.edit_place', place_id=place_id) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+  {% if kind == "addresses" %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='coordinate_picker.js') }}"></script>
+  {% endif %}
+{% endblock %}

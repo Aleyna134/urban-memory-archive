@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_period_form.html" import period_fields %}
+{% from "places/_fields.html" import name_fields, address_fields, type_fields %}
+{% block title %}Add a place{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block content %}
+<h1>Add a place</h1>
+<p class="lead">Describe a place that closed, moved or changed. A curator reviews it before it becomes public. More names, addresses and types can be added afterwards.</p>
+
+{% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+
+<form class="stacked" method="post">
+  <section class="panel">
+    <h2>The place</h2>
+    <label>Description (optional)
+      <textarea name="description">{{ form.get('description', '') }}</textarea>
+    </label>
+    {{ period_fields("Lifetime: when did the place exist?", period_values.get("lifetime_"), prefix="lifetime_") }}
+    <label class="inline">
+      <input type="checkbox" name="same_period" value="1" {{ "checked" if form.get("same_period") }}>
+      Use the lifetime for the name, address and type periods below
+    </label>
+  </section>
+
+  <section class="panel">
+    <h2>First name</h2>
+    {{ name_fields(form) }}
+    {{ period_fields("When was this name in use?", period_values.get("name_"), prefix="name_") }}
+  </section>
+
+  <section class="panel">
+    <h2>Address</h2>
+    {{ address_fields(form, neighbourhoods) }}
+    {{ period_fields("When was the place at this address?", period_values.get("address_"), prefix="address_") }}
+  </section>
+
+  <section class="panel">
+    <h2>Type</h2>
+    {{ type_fields(form, place_types) }}
+    {{ period_fields("When did the place have this type?", period_values.get("type_"), prefix="type_") }}
+  </section>
+
+  <div class="actions"><button>Add the place</button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='coordinate_picker.js') }}"></script>
+{% endblock %}
