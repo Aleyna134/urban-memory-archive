@@ -1,0 +1,27 @@
+-- feature: collections
+-- owner: Karaagac
+-- category: DML
+-- author: agent
+-- description: Adds a place to a collection with an optional note.
+--
+-- Parameters
+--   :collection_id   the collection
+--   :place_id        the place to add
+--   :note            why the place belongs here; NULL or blank is stored as NULL
+--   :added_by        the curator adding it
+--
+-- Result: none (one row inserted)
+--
+-- A pending place may be added; the public page lists only public places
+-- (collections/list_collection_places with :public_only), so it appears there
+-- once it is approved.
+--
+-- Rejected by the database, not checked here:
+--   the place is already in the collection   primary key (collection_id, place_id)
+--                                            -> UniqueViolation
+--   the place has been merged into another   trigger collection_place_reject_merged
+--                                            -> CheckViolation
+--   a collection or place that does not exist
+--                                            foreign keys -> ForeignKeyViolation
+INSERT INTO collection_place (collection_id, place_id, note, added_by)
+VALUES (:collection_id, :place_id, nullif(btrim(:note), ''), :added_by);

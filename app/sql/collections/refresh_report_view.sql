@@ -1,0 +1,24 @@
+-- feature: collections
+-- owner: Karaagac
+-- category: DDL
+-- author: agent
+-- description: Recomputes the rows of a published report view from the current data.
+--
+-- Parameters
+--   :view_code   a view_code from report_view
+--   :actor_id    the admin doing it
+--
+-- Result: one row with one column holding no value (the function returns
+-- void); run it with db.execute
+--
+-- The database function refresh_report_view runs REFRESH MATERIALIZED VIEW on
+-- the view named in the report_view catalog, sets last_refreshed_at and writes
+-- a report_view_refreshed entry to moderation_log. Until this runs, the view
+-- keeps the rows it had when it was published or last refreshed, even when a
+-- place that qualifies has been approved since.
+--
+-- Rejected by the database:
+--   the actor is not an active admin       -> InsufficientPrivilege
+--   the code is not in the catalog         -> UndefinedObject
+--   the view is not published              -> ObjectNotInPrerequisiteState
+SELECT refresh_report_view(:view_code, :actor_id);
