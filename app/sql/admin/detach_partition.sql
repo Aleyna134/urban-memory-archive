@@ -1,0 +1,30 @@
+-- feature: admin
+-- owner: Karaagac
+-- category: DDL
+-- author: agent
+-- description: Detaches a past year from the moderation log and keeps it as a readable archive table.
+--
+-- Parameters
+--   :year       a past calendar year that is currently attached
+--   :actor_id   the admin doing it
+--
+-- Result: one row
+--   archive_table   the archive's name, moderation_log_archive_<year>
+--
+-- The DDL runs inside the database function detach_moderation_log_partition:
+-- ALTER TABLE moderation_log DETACH PARTITION moderation_log_<year>, then a
+-- rename to moderation_log_archive_<year>, a row in moderation_log_archive and a
+-- partition_detached entry in the log. Nothing is deleted: the rows stay in the
+-- archive table, leave the live log (admin/list_log no longer shows them) and
+-- are read with admin/read_archive. DDL is transactional, so either all of
+-- this happens or none of it.
+--
+-- "Past" means before the current calendar year in Europe/Istanbul; the
+-- current year still receives entries and a future year is still to come.
+--
+-- Rejected by the database:
+--   the actor is not an active admin                   -> InsufficientPrivilege
+--   no attached partition for that year                -> UndefinedTable
+--   (it never existed, or is already archived)
+--   the year is the current year or a future one       -> CheckViolation
+SELECT detach_moderation_log_partition(:year::int, :actor_id::bigint) AS archive_table;

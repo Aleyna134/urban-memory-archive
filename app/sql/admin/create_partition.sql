@@ -1,0 +1,26 @@
+-- feature: admin
+-- owner: Karaagac
+-- category: DDL
+-- author: agent
+-- description: Creates the moderation log partition for one year and returns its table name.
+--
+-- Parameters
+--   :year       calendar year, 2000 to 2100 (normally admin/next_partition_year)
+--   :actor_id   the admin doing it
+--
+-- Result: one row
+--   table_name  the new partition, moderation_log_<year>
+--
+-- The DDL runs inside the database function create_moderation_log_partition:
+-- CREATE TABLE moderation_log_<year> PARTITION OF moderation_log for the range
+-- from 1 January of :year to 1 January of :year + 1, midnight in
+-- Europe/Istanbul. The table name is built inside the function from the integer
+-- year and quoted with format('%I'); the application never passes a name. The
+-- function also writes a partition_created entry to moderation_log (dated now,
+-- so it lands in the current year's partition, not in the new one).
+--
+-- Rejected by the database:
+--   the actor is not an active admin                      -> InsufficientPrivilege
+--   the year is NULL or outside 2000-2100                 -> CheckViolation
+--   a partition or archive for that year already exists   -> DuplicateTable
+SELECT create_moderation_log_partition(:year::int, :actor_id::bigint) AS table_name;
