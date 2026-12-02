@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Map{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block content %}
+<h1>Map of places by year</h1>
+<p class="lead">Choose a year to see which places existed then. A place whose dates are uncertain is shown as possibly active.</p>
+
+<form class="filters map-controls" method="get" action="{{ url_for('map.map_page') }}" data-map-controls
+      data-api="/api/map" data-min-year="{{ years.min_year }}" data-max-year="{{ years.max_year }}">
+  <label>Year
+    <input type="range" min="{{ years.min_year }}" max="{{ years.max_year }}" value="{{ year }}" data-year-slider>
+  </label>
+  <div class="year-stepper">
+    <button type="button" class="secondary small" data-year-step="-1" aria-label="Previous year">&larr;</button>
+    <label>Year number
+      <input type="number" name="year" min="{{ years.min_year }}" max="{{ years.max_year }}" value="{{ year }}" data-year-number>
+    </label>
+    <button type="button" class="secondary small" data-year-step="1" aria-label="Next year">&rarr;</button>
+  </div>
+  <label>Type
+    <select name="type" data-type-select>
+      <option value="">Any type</option>
+      {% for place_type in place_types %}
+        <option value="{{ place_type.place_type_id }}" {{ "selected" if type_id == place_type.place_type_id }}>{{ place_type.name }}{{ "" if place_type.is_active else " (no longer offered)" }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button data-show-button>Show</button>
+</form>
+
+<ul class="map-legend" aria-label="Legend">
+  <li><span class="marker-sample marker-confirmed"></span> Confirmed: the place certainly existed that year</li>
+  <li><span class="marker-sample marker-possible"></span> Possibly active: it may have existed that year</li>
+</ul>
+
+<p class="map-summary" aria-live="polite" data-summary>
+  {{ summary.confirmed }} confirmed, {{ summary.possible }} possibly active in {{ year }}
+</p>
+
+<div id="place-map" class="year-map" role="region" aria-label="Map of places active in the chosen year"></div>
+
+<h2 data-table-heading>Places in {{ year }}</h2>
+<div class="table-wrap">
+  <table data-place-table>
+    <thead>
+      <tr><th>Place</th><th>Type</th><th>Address</th><th>Neighbourhood</th><th>Certainty</th></tr>
+    </thead>
+    <tbody data-place-rows>
+      {% for place in places %}
+      <tr>
+        <td><a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a></td>
+        <td>{{ place.place_type or "" }}</td>
+        <td>{{ place.address_text or "" }}</td>
+        <td>{% if place.neighbourhood %}{{ place.neighbourhood }}, {{ place.district }}{% endif %}</td>
+        <td><span class="badge badge-{{ place.certainty }}">{{ "confirmed" if place.certainty == "confirmed" else "possibly active" }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="empty" data-empty {{ "hidden" if places }}>No places are recorded for this year.</p>
+{% endblock %}
+{% block scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='map.js') }}"></script>
+{% endblock %}
