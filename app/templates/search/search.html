@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1>Search places</h1>
+<p class="lead">Find places by any name they have had, by type, by neighbourhood, or by the year they were around.</p>
+
+<form class="filters" method="get" action="{{ url_for('search.search_page') }}">
+  <label>Name
+    <input type="search" name="name" value="{{ form.get('name', '') }}" placeholder="a name, a former name, a misspelling">
+  </label>
+  <label>Type
+    <select name="type">
+      <option value="">Any type</option>
+      {% for place_type in place_types %}
+        <option value="{{ place_type.place_type_id }}" {{ "selected" if form.get("type") == place_type.place_type_id|string }}>{{ place_type.name }}{{ "" if place_type.is_active else " (no longer offered)" }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Neighbourhood
+    <select name="neighbourhood">
+      <option value="">Any neighbourhood</option>
+      {% for district, group in neighbourhoods|groupby("district") %}
+        <optgroup label="{{ district }}">
+          {% for neighbourhood in group %}
+            <option value="{{ neighbourhood.neighbourhood_id }}" {{ "selected" if form.get("neighbourhood") == neighbourhood.neighbourhood_id|string }}>{{ neighbourhood.name }}</option>
+          {% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Year
+    <input type="number" name="year" value="{{ form.get('year', '') }}" placeholder="e.g. 1985">
+  </label>
+  <button>Search</button>
+</form>
+<p class="hint">Type and neighbourhood match any type or address the place has had (in the chosen year, if there is one). The type and neighbourhood shown are the current ones.</p>
+
+{% for message in errors %}<p class="form-error">{{ message }}</p>{% endfor %}
+
+{% if results is not none %}
+  <p><strong>{{ results|length }}</strong> {{ "place" if results|length == 1 else "places" }} found{% if results|length == limit %} (showing the first {{ limit }}){% endif %}.</p>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Place</th><th>Type</th><th>Neighbourhood</th><th>Lifetime</th>
+        {% if year is not none %}<th>In {{ year }}</th>{% endif %}
+        {% if name %}<th class="num">Similarity</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for place in results %}
+      <tr>
+        <td>
+          <a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
+          {% if place.matched_name %}<div class="hint">matched on former name/alias: {{ place.matched_name }}</div>{% endif %}
+        </td>
+        <td>{{ place.place_type or "" }}</td>
+        <td>{% if place.neighbourhood %}{{ place.neighbourhood }}, {{ place.district }}{% endif %}</td>
+        <td>{{ place|period }}</td>
+        {% if year is not none %}<td><span class="badge badge-{{ place.certainty }}">{{ place.certainty }}</span></td>{% endif %}
+        {% if name %}<td class="num">{{ place.similarity }}</td>{% endif %}
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No places match.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+{% endblock %}
