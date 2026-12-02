@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<p class="lead">How the kinds of places in a neighbourhood have changed, which places are remembered most, and which still lack a verified source.</p>
+
+<section class="panel">
+  <h2>Place types over the last 20 years</h2>
+  <form class="filters" method="get" action="{{ url_for('reports.reports_page') }}">
+    <label>Neighbourhood
+      <select name="neighbourhood_id">
+        <option value="">Choose a neighbourhood</option>
+        {% for district, group in neighbourhoods|groupby("district") %}
+          <optgroup label="{{ district }}">
+            {% for neighbourhood in group %}
+              <option value="{{ neighbourhood.neighbourhood_id }}" {{ "selected" if chosen and chosen.neighbourhood_id == neighbourhood.neighbourhood_id }}>{{ neighbourhood.name }}</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+    </label>
+    <button>Show trend</button>
+  </form>
+  <p class="hint">Each place counts once per type and year. Confirmed places are certain to have existed under that type in that neighbourhood that year; possible places might have.</p>
+
+  {% if chosen is none %}
+    <p class="empty">Choose a neighbourhood to see how its place types changed.</p>
+  {% elif not trend %}
+    <p class="empty">No approved places are recorded for {{ chosen.name }}, {{ chosen.district }} in the last 20 years.</p>
+  {% else %}
+    <h3>Change from {{ trend[0].years[0].year }} to {{ trend[0].years[-1].year }} in {{ chosen.name }}, {{ chosen.district }}</h3>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Type</th><th class="num">In {{ trend[0].years[0].year }}</th><th class="num">In {{ trend[0].years[-1].year }}</th><th class="num">Change</th><th>Trend</th></tr>
+      </thead>
+      <tbody>
+        {% for item in trend %}
+        <tr>
+          <td>{{ item.place_type }}</td>
+          <td class="num">{{ item.first_year_total }}</td>
+          <td class="num">{{ item.last_year_total }}</td>
+          <td class="num">{{ "%+d"|format(item.change) if item.change else 0 }}</td>
+          <td><span class="badge badge-{{ {'declined': 'rejected', 'grew': 'approved', 'unchanged': 'uncertain'}[item.trend] }}">{{ item.trend }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Places per type and year</h3>
+    <p class="hint">Confirmed places, with the places that are only possible in brackets.</p>
+    <div class="table-wrap">
+    <table class="trend-table">
+      <thead>
+        <tr>
+          <th>Type</th>
+          {% for row in trend[0].years %}<th class="num">{{ row.year }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in trend %}
+        <tr>
+          <td>{{ item.place_type }}</td>
+          {% for row in item.years %}
+            <td class="num">{{ row.confirmed_count }}{% if row.possible_count %} (+{{ row.possible_count }}){% endif %}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Trend chart</h3>
+    <svg class="trend-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="trend-chart-title trend-chart-desc">
+      <title id="trend-chart-title">Places per type in {{ chosen.name }}, {{ trend[0].years[0].year }} to {{ trend[0].years[-1].year }}</title>
+      <desc id="trend-chart-desc">One line per place type. The solid line counts confirmed places, the dashed line confirmed and possible places together.</desc>
+      {% for tick in chart.y_ticks %}
+        <line class="grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
+        <text class="axis-label" x="{{ chart.left - 8 }}" y="{{ tick.y + 4 }}" text-anchor="end">{{ tick.value }}</text>
+      {% endfor %}
+      <line class="axis" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ chart.bottom }}" y2="{{ chart.bottom }}"/>
+      {% for label in chart.x_labels %}
+        <text class="axis-label" x="{{ label.x }}" y="{{ chart.bottom + 20 }}" text-anchor="middle">{{ label.year }}</text>
+      {% endfor %}
+      {% for line in chart.lines %}
+        <polyline class="series" points="{{ line.total_points }}" stroke="{{ line.colour }}" stroke-dasharray="6 4"><title>{{ line.place_type }}: confirmed and possible places</title></polyline>
+        <polyline class="series" points="{{ line.confirmed_points }}" stroke="{{ line.colour }}"><title>{{ line.place_type }}: confirmed places</title></polyline>
+      {% endfor %}
+    </svg>
+    <ul class="chart-legend">
+      {% for line in chart.lines %}
+        <li><span class="swatch" style="background: {{ line.colour }}"></span>{{ line.place_type }}</li>
+      {% endfor %}
+      <li class="muted">Solid line: confirmed. Dashed line: confirmed and possible.</li>
+    </ul>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Most remembered places</h2>
+  <p class="hint">The places with the most approved submissions, at most {{ limit }}.</p>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th class="num">#</th><th>Place</th><th>Type</th><th>Neighbourhood</th>
+        <th class="num">Total</th><th class="num">Memories</th><th class="num">Oral accounts</th>
+        <th class="num">Photos</th><th class="num">Documents</th><th class="num">Clippings</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for place in remembered %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td><a href="/places/{{ place.place_id }}">{{ place.name }}</a></td>
+        <td>{{ place.place_type or "" }}</td>
+        <td>{% if place.neighbourhood %}{{ place.neighbourhood }}, {{ place.district }}{% endif %}</td>
+        <td class="num"><strong>{{ place.submission_count }}</strong></td>
+        <td class="num">{{ place.memory_count }}</td>
+        <td class="num">{{ place.oral_account_count }}</td>
+        <td class="num">{{ place.photo_count }}</td>
+        <td class="num">{{ place.document_count }}</td>
+        <td class="num">{{ place.newspaper_clipping_count }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" class="empty">No place has an approved submission yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Places without a verified source</h2>
+  <p class="hint">A verified source is an approved photo, document or newspaper clipping linked to the place. Memories and oral accounts are testimony and do not count as one.</p>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Place</th><th>Type</th><th>Neighbourhood</th><th>Lifetime</th><th class="num">Approved submissions</th></tr>
+    </thead>
+    <tbody>
+      {% for place in unsourced %}
+      <tr>
+        <td><a href="/places/{{ place.place_id }}">{{ place.name }}</a></td>
+        <td>{{ place.place_type or "" }}</td>
+        <td>{% if place.neighbourhood %}{{ place.neighbourhood }}, {{ place.district }}{% endif %}</td>
+        <td>{{ place|period }}</td>
+        <td class="num">{{ place.approved_submission_count }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">Every public place has a verified source.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
