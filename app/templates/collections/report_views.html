@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Report views{% endblock %}
+{% block content %}
+<h1>Report views</h1>
+<p class="lead">Publishing a report creates a materialized view in the database and fills it with the current data. The rows stay as they were until the view is refreshed, which recomputes them. Dropping it removes the view; it can be published again later.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Report</th><th>State</th><th>Last refreshed</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for view in report_views %}
+    <tr>
+      <td>{% if view.is_published %}<a href="/collections/reports/{{ view.view_code }}">{{ view.title }}</a>{% else %}{{ view.title }}{% endif %}</td>
+      <td>{% if view.is_published %}<span class="badge badge-published">published</span>{% else %}<span class="badge badge-pending">not published</span>{% endif %}</td>
+      <td>{{ view.last_refreshed_at.strftime("%Y-%m-%d %H:%M") if view.last_refreshed_at else "" }}</td>
+      <td class="actions">
+        {% for action, label in (("publish", "Publish"), ("refresh", "Refresh"), ("drop", "Drop")) %}
+        <form class="inline" method="post" action="/admin/report-views/{{ view.view_code }}/{{ action }}">
+          <button class="small {{ 'danger' if action == 'drop' else 'secondary' }}">{{ label }}</button>
+        </form>
+        {% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

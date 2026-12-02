@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ collection.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('collections.manage_collections') }}">All collections</a></p>
+<h1>Edit collection</h1>
+<p>
+  {% if collection.is_published %}<span class="badge badge-published">published</span>{% else %}<span class="badge badge-pending">not published</span>{% endif %}
+  <a href="/collections/{{ collection.collection_id }}">View the page</a>
+</p>
+
+{% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+
+<form class="stacked" method="post" action="{{ url_for('collections.edit_collection', collection_id=collection.collection_id) }}">
+  <label>Title
+    <input type="text" name="title" value="{{ form.get('title', collection.title) }}" required>
+  </label>
+  <label>Description
+    <textarea name="description">{{ form.get('description', collection.description or '') }}</textarea>
+  </label>
+  <div class="actions"><button>Save</button></div>
+</form>
+
+<h2>Places</h2>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Place</th><th>Lifetime</th><th>Note</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for place in places %}
+    <tr>
+      <td><a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
+        {% if place.review_status != "approved" %}<span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>{% endif %}</td>
+      <td>{{ place|period }}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('collections.change_note', collection_id=collection.collection_id, place_id=place.place_id) }}">
+          <input type="text" name="note" value="{{ place.note or '' }}" aria-label="Note on {{ place.name }}">
+          <button class="small secondary">Save note</button>
+        </form>
+      </td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('collections.remove_place', collection_id=collection.collection_id, place_id=place.place_id) }}">
+          <button class="small danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="empty">No places in this collection yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Add places</h2>
+<form class="stacked" method="post" action="{{ url_for('collections.add_places', collection_id=collection.collection_id) }}">
+  <fieldset class="place-picker" data-search-url="/api/places/search">
+    <legend>Places to add</legend>
+    <ul class="chosen-places" id="chosen-places">
+      {% for place in chosen_places %}
+      <li>
+        <input type="hidden" name="place_id" value="{{ place.place_id }}">
+        <span>{{ place.name or "Place " ~ place.place_id }}{% if place.neighbourhood %}, {{ place.neighbourhood }}{% endif %}</span>
+        <button type="button" class="link-button remove-place">Remove</button>
+      </li>
+      {% endfor %}
+    </ul>
+    <label>Search for a place
+      <input type="search" id="place-search" autocomplete="off" placeholder="a name, a former name">
+    </label>
+    <ul class="place-results" id="place-results"></ul>
+  </fieldset>
+  <label>Note (optional)
+    <input type="text" name="note" value="{{ form.get('note', '') }}">
+  </label>
+  <div class="actions"><button>Add to collection</button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='place_picker.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ collection.title }}{% endblock %}
+{% block content %}
+<p><a href="/collections">All collections</a></p>
+<h1>{{ collection.title }}</h1>
+{% if not collection.is_published %}
+<p class="notice">This collection is not published. Only curators and administrators can see it.</p>
+{% endif %}
+{% if collection.description %}<p class="lead">{{ collection.description }}</p>{% endif %}
+<p class="muted">Curated by {{ collection.creator_username }}{% if collection.published_at %}, published {{ collection.published_at.strftime("%Y-%m-%d") }}{% endif %}</p>
+{% if staff %}<p><a class="button secondary small" href="{{ url_for('collections.edit_collection', collection_id=collection.collection_id) }}">Edit</a></p>{% endif %}
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Place</th><th>Type</th><th>Neighbourhood</th><th>Lifetime</th><th>Note</th></tr>
+  </thead>
+  <tbody>
+    {% for place in places %}
+    <tr>
+      <td><a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
+        {% if staff and place.review_status != "approved" %}<span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>{% endif %}</td>
+      <td>{{ place.place_type or "" }}</td>
+      <td>{% if place.neighbourhood %}{{ place.neighbourhood }}, {{ place.district }}{% endif %}</td>
+      <td>{{ place|period }}</td>
+      <td>{{ place.note or "" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">This collection has no places to show yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

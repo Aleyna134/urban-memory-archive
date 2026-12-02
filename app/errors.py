@@ -29,6 +29,7 @@ CONSTRAINT_MESSAGES = {
     "submission_has_content_ck": "A submission needs a text, an uploaded file, or both.",
     "submission_source_date_ck": "The earliest source date is after the latest one.",
     "collection_place_pkey": "That place is already in the collection.",
+    "collection_title_check": "Enter a title for the collection.",
     "duplicate_dismissal_pkey": "That pair has already been dismissed.",
 }
 
