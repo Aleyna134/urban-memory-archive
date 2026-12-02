@@ -269,7 +269,7 @@ CREATE TABLE managed_index (
 
 INSERT INTO managed_index (index_code, index_name, table_name, definition, description) VALUES
     ('place_name_trgm', 'idx_place_name_trgm', 'place_name',
-     'CREATE INDEX idx_place_name_trgm ON place_name USING gin (name gin_trgm_ops)',
+     'CREATE INDEX idx_place_name_trgm ON place_name USING gin (search_key(name) gin_trgm_ops)',
      'Trigram index for name search and duplicate detection'),
     ('place_address_neighbourhood', 'idx_place_address_neighbourhood', 'place_address',
      'CREATE INDEX idx_place_address_neighbourhood ON place_address (neighbourhood_id)',

@@ -214,6 +214,9 @@ BEGIN
     PERFORM pg_temp.ok(d BETWEEN 2.2 AND 2.4, format('haversine Kızılay–Ulus = %s km', round(d::numeric, 3)));
     PERFORM pg_temp.ok(haversine_km(39.9, 32.8, 39.9, 32.8) = 0, 'haversine of identical points is 0');
     PERFORM pg_temp.ok(haversine_km(39.9, 32.8, NULL, 32.8) IS NULL, 'haversine of a missing coordinate is NULL');
+    PERFORM pg_temp.ok(search_key('KIZILAY') = search_key('Kızılay') AND search_key('kizilay') = 'kizilay'
+                   AND search_key('İNCİ') = search_key('inci') AND search_key('Çiğdem Büfe') = 'cigdem bufe',
+                       'search_key folds case and Turkish letters');
 
     INSERT INTO place_name (place_id, name, valid_period) VALUES (p, 'Old name', '[1960-01-01,1980-01-01)');
     INSERT INTO place_name (place_id, name, valid_period, is_ongoing) VALUES (p, 'New name', '[1980-01-01,)', true);

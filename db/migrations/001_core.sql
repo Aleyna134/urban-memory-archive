@@ -302,6 +302,19 @@ CREATE TRIGGER place_type_assignment_reject_merged BEFORE INSERT OR UPDATE ON pl
     FOR EACH ROW EXECUTE FUNCTION trg_reject_merged_place();
 
 -- ---------------------------------------------------------------------------
+-- Name comparison key. Names are compared (search, duplicate detection) by
+-- this key rather than by the raw text, so that "KIZILAY", "kizilay" and
+-- "Kızılay" are the same word: lower() alone does not pair I with ı or İ with
+-- i, and people often type Turkish names without their marks. Immutable, so it
+-- can be indexed (the admin-managed trigram index in 004 is built on it).
+-- ---------------------------------------------------------------------------
+CREATE FUNCTION search_key(p_text text)
+RETURNS text
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
+    SELECT lower(translate(p_text, 'İIıÇçŞşĞğÜüÖöÂâÎîÛû', 'iiiccssgguuooaaiiuu'))
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Geography: hand-written haversine distance in kilometres
 -- ---------------------------------------------------------------------------
 CREATE FUNCTION haversine_km(lat1 double precision, lon1 double precision,
