@@ -43,13 +43,18 @@ DECLARE
     v_tbl   name;
     v_col   text;
     v_dtype text;
+    v_active boolean;
 BEGIN
     PERFORM assert_role(p_actor, 'admin');
 
-    SELECT code, detail_table INTO v_code, v_tbl
+    SELECT code, detail_table, is_active INTO v_code, v_tbl, v_active
     FROM place_type WHERE place_type_id = p_type_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'place type % does not exist', p_type_id USING ERRCODE = 'foreign_key_violation';
+    END IF;
+    IF NOT v_active THEN
+        RAISE EXCEPTION 'place type "%" is deactivated; fields cannot be added to it', v_code
+            USING ERRCODE = 'check_violation';
     END IF;
 
     SELECT column_name, data_type INTO v_col, v_dtype
@@ -69,6 +74,10 @@ BEGIN
         EXECUTE format(
             'CREATE TABLE %I (place_id bigint PRIMARY KEY REFERENCES place (place_id) ON DELETE CASCADE)',
             v_tbl);
+        -- detail rows follow the same rule as every other table with a place_id
+        EXECUTE format(
+            'CREATE TRIGGER reject_merged BEFORE INSERT OR UPDATE ON %I
+             FOR EACH ROW EXECUTE FUNCTION trg_reject_merged_place()', v_tbl);
         UPDATE place_type SET detail_table = v_tbl WHERE place_type_id = p_type_id;
     END IF;
 
@@ -91,6 +100,8 @@ $$;
 
 -- Writes one detail value for a place. p_value is text and is cast to the
 -- field's type by PostgreSQL (a bad value raises invalid_text_representation).
+-- The place must be active and must have, or have had, the type: a cinema that
+-- became an arcade still has a screen count.
 CREATE FUNCTION set_place_detail(p_place_id bigint, p_type_id bigint, p_field_id bigint, p_value text)
 RETURNS void
 LANGUAGE plpgsql AS $$
@@ -109,9 +120,16 @@ BEGIN
             USING ERRCODE = 'foreign_key_violation';
     END IF;
 
-    IF (SELECT status FROM place WHERE place_id = p_place_id) IS DISTINCT FROM 'active' THEN
+    IF (SELECT status FROM place WHERE place_id = p_place_id FOR KEY SHARE)
+       IS DISTINCT FROM 'active' THEN
         RAISE EXCEPTION 'place % does not exist or has been merged', p_place_id
             USING ERRCODE = 'check_violation';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM place_type_assignment
+                   WHERE place_id = p_place_id AND place_type_id = p_type_id) THEN
+        RAISE EXCEPTION 'place % has never had type %, so it has no such details',
+            p_place_id, p_type_id USING ERRCODE = 'check_violation';
     END IF;
 
     EXECUTE format(
@@ -173,7 +191,7 @@ DECLARE
     v_tbl name := 'moderation_log_' || p_year;
 BEGIN
     PERFORM assert_role(p_actor, 'admin');
-    IF p_year NOT BETWEEN 2000 AND 2100 THEN
+    IF p_year IS NULL OR p_year NOT BETWEEN 2000 AND 2100 THEN
         RAISE EXCEPTION 'year % is out of range', p_year USING ERRCODE = 'check_violation';
     END IF;
     IF EXISTS (SELECT 1 FROM moderation_log_partition WHERE log_year = p_year) THEN
@@ -184,8 +202,8 @@ BEGIN
     EXECUTE format(
         'CREATE TABLE %I PARTITION OF moderation_log FOR VALUES FROM (%L) TO (%L)',
         v_tbl,
-        make_timestamptz(p_year,     1, 1, 0, 0, 0, 'UTC'),
-        make_timestamptz(p_year + 1, 1, 1, 0, 0, 0, 'UTC'));
+        make_timestamptz(p_year,     1, 1, 0, 0, 0, 'Europe/Istanbul'),
+        make_timestamptz(p_year + 1, 1, 1, 0, 0, 0, 'Europe/Istanbul'));
 
     INSERT INTO moderation_log (actor_id, action, target_kind, note)
     VALUES (p_actor, 'partition_created', 'system', v_tbl);
@@ -207,7 +225,7 @@ BEGIN
         RAISE EXCEPTION 'there is no attached partition for %', p_year
             USING ERRCODE = 'undefined_table';
     END IF;
-    IF p_year >= extract(year FROM now() AT TIME ZONE 'UTC')::int THEN
+    IF p_year >= extract(year FROM now() AT TIME ZONE 'Europe/Istanbul')::int THEN
         RAISE EXCEPTION 'only past years can be archived (% is current or future)', p_year
             USING ERRCODE = 'check_violation';
     END IF;
@@ -281,6 +299,9 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'unknown index code "%"', p_code USING ERRCODE = 'undefined_object';
     END IF;
+    IF (SELECT is_created FROM managed_index_status WHERE index_code = p_code) THEN
+        RAISE EXCEPTION 'index "%" already exists', p_code USING ERRCODE = 'duplicate_object';
+    END IF;
     EXECUTE v_def;
     INSERT INTO moderation_log (actor_id, action, target_kind, note)
     VALUES (p_actor, 'index_created', 'system', p_code);
@@ -297,6 +318,10 @@ BEGIN
     SELECT index_name INTO v_name FROM managed_index WHERE index_code = p_code;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'unknown index code "%"', p_code USING ERRCODE = 'undefined_object';
+    END IF;
+    IF NOT (SELECT is_created FROM managed_index_status WHERE index_code = p_code) THEN
+        RAISE EXCEPTION 'index "%" does not exist, so it cannot be dropped', p_code
+            USING ERRCODE = 'object_not_in_prerequisite_state';
     END IF;
     EXECUTE format('DROP INDEX %I', v_name);
     INSERT INTO moderation_log (actor_id, action, target_kind, note)
@@ -315,23 +340,41 @@ CREATE TABLE report_view (
     last_refreshed_at timestamptz
 );
 
+-- closed_cinemas: one row per period in which a public place was a cinema and
+-- that has ended, either because the type changed or because the place closed.
+-- The name is the one in use during the cinema period.
+--
+-- type_trend: for each of the last 20 years, neighbourhood and type, how many
+-- public places were there. A place counts under every type and neighbourhood
+-- its history gives it in that year (a cinema that became an arcade in 2010 is
+-- both in 2010). It is confirmed when its lifetime, type and address are all
+-- certain in that year and possible otherwise; each place is counted once per
+-- cell, in one of the two columns.
 INSERT INTO report_view (view_code, view_name, title, definition) VALUES
 ('closed_cinemas', 'mv_closed_cinemas', 'Ankara''s closed cinemas', $def$
-    SELECT pc.place_id,
-           pc.name,
+    SELECT p.place_id,
+           coalesce(nm.name, pc.name)  AS name,
            nb.district,
-           nb.name                    AS neighbourhood,
-           lower(pc.possible_period)  AS opened_from,
-           upper(pc.possible_period)  AS closed_by
-    FROM place_current pc
-    JOIN place_type pt         ON pt.place_type_id = pc.place_type_id
+           nb.name                     AS neighbourhood,
+           lower(a.possible_period)    AS cinema_from,
+           least(upper(a.possible_period), upper(p.possible_period)) AS cinema_until
+    FROM place_type_assignment a
+    JOIN place_type pt         ON pt.place_type_id = a.place_type_id AND pt.code = 'cinema'
+    JOIN place p               ON p.place_id = a.place_id
+    JOIN place_current pc      ON pc.place_id = p.place_id
     LEFT JOIN neighbourhood nb ON nb.neighbourhood_id = pc.neighbourhood_id
-    WHERE pt.code = 'cinema'
-      AND pc.status = 'active'
-      AND pc.review_status = 'approved'
-      AND NOT pc.is_ongoing
-      AND NOT isempty(pc.possible_period)
-      AND NOT upper_inf(pc.possible_period)
+    LEFT JOIN LATERAL (
+        SELECT pn.name
+        FROM place_name pn
+        WHERE pn.place_id = p.place_id AND pn.is_primary
+          AND pn.possible_period && a.possible_period
+        ORDER BY upper(pn.possible_period) DESC NULLS FIRST, pn.place_name_id DESC
+        LIMIT 1
+    ) nm ON true
+    WHERE p.status = 'active'
+      AND p.review_status = 'approved'
+      AND (NOT upper_inf(a.possible_period) OR NOT upper_inf(p.possible_period))
+    ORDER BY 2, 1, 5
 $def$),
 ('type_trend', 'mv_type_trend', 'Place types per neighbourhood, last 20 years', $def$
     SELECT nb.neighbourhood_id,
@@ -339,19 +382,29 @@ $def$),
            nb.name AS neighbourhood,
            pt.place_type_id,
            pt.name AS place_type,
-           y.year,
-           count(*) FILTER (WHERE pc.certain_period && y.span)  AS confirmed_count,
-           count(*)                                             AS possible_count
-    FROM generate_series(extract(year FROM current_date)::int - 19,
-                         extract(year FROM current_date)::int) AS g (year)
-    CROSS JOIN LATERAL (SELECT g.year,
-                               daterange(make_date(g.year, 1, 1),
-                                         make_date(g.year + 1, 1, 1)) AS span) y
-    JOIN place_current pc ON pc.possible_period && y.span
-    JOIN neighbourhood nb ON nb.neighbourhood_id = pc.neighbourhood_id
-    JOIN place_type pt    ON pt.place_type_id = pc.place_type_id
-    WHERE pc.status = 'active' AND pc.review_status = 'approved'
-    GROUP BY nb.neighbourhood_id, nb.district, nb.name, pt.place_type_id, pt.name, y.year
+           c.year,
+           count(*) FILTER (WHERE c.is_confirmed)      AS confirmed_count,
+           count(*) FILTER (WHERE NOT c.is_confirmed)  AS possible_count
+    FROM (
+        SELECT y.year, pa.neighbourhood_id, ta.place_type_id, p.place_id,
+               bool_or(    p.certain_period  && y.span
+                       AND ta.certain_period && y.span
+                       AND pa.certain_period && y.span) AS is_confirmed
+        FROM generate_series(extract(year FROM current_date)::int - 19,
+                             extract(year FROM current_date)::int) AS g (year)
+        CROSS JOIN LATERAL (SELECT g.year,
+                                   daterange(make_date(g.year, 1, 1),
+                                             make_date(g.year + 1, 1, 1)) AS span) y
+        JOIN place p                  ON p.possible_period && y.span
+        JOIN place_type_assignment ta ON ta.place_id = p.place_id AND ta.possible_period && y.span
+        JOIN place_address pa         ON pa.place_id = p.place_id AND pa.possible_period && y.span
+        WHERE p.status = 'active' AND p.review_status = 'approved'
+        GROUP BY y.year, pa.neighbourhood_id, ta.place_type_id, p.place_id
+    ) c
+    JOIN neighbourhood nb ON nb.neighbourhood_id = c.neighbourhood_id
+    JOIN place_type pt    ON pt.place_type_id = c.place_type_id
+    GROUP BY nb.neighbourhood_id, nb.district, nb.name, pt.place_type_id, pt.name, c.year
+    ORDER BY nb.district, nb.name, pt.name, c.year
 $def$);
 
 CREATE VIEW report_view_status AS
@@ -373,6 +426,9 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'unknown report view "%"', p_code USING ERRCODE = 'undefined_object';
     END IF;
+    IF (SELECT is_published FROM report_view_status WHERE view_code = p_code) THEN
+        RAISE EXCEPTION 'report view "%" is already published', p_code USING ERRCODE = 'duplicate_object';
+    END IF;
     EXECUTE format('CREATE MATERIALIZED VIEW %I AS %s', v_name, v_def);
     UPDATE report_view SET last_refreshed_at = now() WHERE view_code = p_code;
     INSERT INTO moderation_log (actor_id, action, target_kind, note)
@@ -390,6 +446,10 @@ BEGIN
     SELECT view_name INTO v_name FROM report_view WHERE view_code = p_code;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'unknown report view "%"', p_code USING ERRCODE = 'undefined_object';
+    END IF;
+    IF NOT (SELECT is_published FROM report_view_status WHERE view_code = p_code) THEN
+        RAISE EXCEPTION 'report view "%" is not published, so it cannot be refreshed', p_code
+            USING ERRCODE = 'object_not_in_prerequisite_state';
     END IF;
     EXECUTE format('REFRESH MATERIALIZED VIEW %I', v_name);
     UPDATE report_view SET last_refreshed_at = now() WHERE view_code = p_code;
@@ -409,6 +469,10 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'unknown report view "%"', p_code USING ERRCODE = 'undefined_object';
     END IF;
+    IF NOT (SELECT is_published FROM report_view_status WHERE view_code = p_code) THEN
+        RAISE EXCEPTION 'report view "%" is not published, so it cannot be dropped', p_code
+            USING ERRCODE = 'object_not_in_prerequisite_state';
+    END IF;
     EXECUTE format('DROP MATERIALIZED VIEW %I', v_name);
     UPDATE report_view SET last_refreshed_at = NULL WHERE view_code = p_code;
     INSERT INTO moderation_log (actor_id, action, target_kind, note)
@@ -417,8 +481,11 @@ END;
 $$;
 
 -- Rows of a published report view as JSON objects (columns differ per view).
+-- json, not jsonb: json keeps the view's column order, so a page can render the
+-- rows as a table without knowing the columns. Row order is the order the view
+-- was built in; each definition ends with its own ORDER BY.
 CREATE FUNCTION read_report_view(p_code text)
-RETURNS SETOF jsonb
+RETURNS SETOF json
 LANGUAGE plpgsql STABLE AS $$
 DECLARE
     v_name name;
@@ -426,8 +493,9 @@ BEGIN
     SELECT view_name INTO v_name FROM report_view_status
     WHERE view_code = p_code AND is_published;
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'report view "%" is not published', p_code USING ERRCODE = 'undefined_table';
+        RAISE EXCEPTION 'report view "%" is not published', p_code
+            USING ERRCODE = 'object_not_in_prerequisite_state';
     END IF;
-    RETURN QUERY EXECUTE format('SELECT to_jsonb(v) FROM %I v', v_name);
+    RETURN QUERY EXECUTE format('SELECT to_json(v) FROM %I v', v_name);
 END;
 $$;

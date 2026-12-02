@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1>Register</h1>
+<p class="lead">New accounts are contributor accounts. An admin can later make an account a curator or an admin.</p>
+<form class="stacked" method="post">
+  <label>Username
+    <input type="text" name="username" value="{{ form.get('username', '') }}" required autofocus autocomplete="username">
+  </label>
+  <label>E-mail
+    <input type="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email">
+  </label>
+  <label>Password
+    <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    <span class="hint">At least 8 characters.</span>
+  </label>
+  <label>Repeat password
+    <input type="password" name="password_confirm" required minlength="8" autocomplete="new-password">
+  </label>
+  <div class="actions">
+    <button>Register</button>
+    <a href="{{ url_for('users.login') }}">I already have an account</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Urban Memory Archive{% endblock %} · Urban Memory Archive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Urban Memory Archive <span>Ankara</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/search">Search</a>
+      <a href="/map">Map</a>
+      <a href="/collections">Collections</a>
+      <a href="/reports">Reports</a>
+      {% if current_user %}
+        <span class="nav-group">
+          <span class="nav-label">Contribute</span>
+          <a href="/places/new">Add a place</a>
+          <a href="/submissions/new">Submit a memory</a>
+          <a href="/submissions/mine">My submissions</a>
+        </span>
+      {% endif %}
+      {% if current_user and current_user.role in ('curator', 'admin') %}
+        <span class="nav-group">
+          <span class="nav-label">Curate</span>
+          <a href="/moderation">Moderation</a>
+          <a href="/duplicates">Duplicates</a>
+          <a href="/merges">Merges</a>
+          <a href="/collections/manage">Manage collections</a>
+        </span>
+      {% endif %}
+      {% if current_user and current_user.role == 'admin' %}
+        <span class="nav-group">
+          <span class="nav-label">Administer</span>
+          <a href="/admin/users">Users</a>
+          <a href="/place-types">Place types</a>
+          <a href="/admin/report-views">Report views</a>
+          <a href="/admin/partitions">Log partitions</a>
+          <a href="/admin/indexes">Indexes</a>
+        </span>
+      {% endif %}
+    </nav>
+    <div class="session">
+      {% if current_user %}
+        <span class="who">{{ current_user.username }} <span class="role role-{{ current_user.role }}">{{ current_user.role }}</span></span>
+        <form method="post" action="{{ url_for('users.logout') }}"><button class="link-button">Log out</button></form>
+      {% else %}
+        <a href="{{ url_for('users.login') }}">Log in</a>
+        <a href="{{ url_for('users.register') }}">Register</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    CENG454 Database Applications · Gazi University · Aleyna Karaağaç, Irmak Su Yıldız
+  </footer>
+  <script src="{{ url_for('static', filename='period_form.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

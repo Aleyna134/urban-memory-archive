@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+
+<form class="filters" method="get">
+  <label>Username or e-mail contains
+    <input type="search" name="search" value="{{ filters.search or '' }}">
+  </label>
+  <label>Role
+    <select name="role">
+      <option value="">Any role</option>
+      {% for role in roles %}
+        <option value="{{ role }}" {{ "selected" if filters.role == role }}>{{ role }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Account
+    <select name="active">
+      <option value="">Active and inactive</option>
+      <option value="yes" {{ "selected" if filters.active == "yes" }}>Active only</option>
+      <option value="no" {{ "selected" if filters.active == "no" }}>Inactive only</option>
+    </select>
+  </label>
+  <button>Filter</button>
+</form>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Username</th><th>E-mail</th><th>Registered</th><th>Role</th><th>Account</th></tr>
+  </thead>
+  <tbody>
+    {% for user in users %}
+    <tr>
+      <td>{{ user.username }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.created_at.strftime("%Y-%m-%d") }}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('users.change_role', user_id=user.user_id) }}">
+          <select name="role" aria-label="Role of {{ user.username }}">
+            {% for role in roles %}
+              <option value="{{ role }}" {{ "selected" if user.role == role }}>{{ role }}</option>
+            {% endfor %}
+          </select>
+          <button class="small secondary">Change</button>
+        </form>
+      </td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('users.set_active', user_id=user.user_id) }}">
+          {% if user.is_active %}
+            <span class="badge badge-active">active</span>
+            <input type="hidden" name="is_active" value="no">
+            <button class="small secondary">Deactivate</button>
+          {% else %}
+            <span class="badge badge-inactive">inactive</span>
+            <input type="hidden" name="is_active" value="yes">
+            <button class="small secondary">Activate</button>
+          {% endif %}
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">No users match these filters.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">Every role change is written to the moderation log. The last active admin cannot be demoted or deactivated.</p>
+{% endblock %}

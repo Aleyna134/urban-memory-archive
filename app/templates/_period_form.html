@@ -1,0 +1,49 @@
+{#
+  Shared period form. Every place where a period is entered uses this macro:
+
+      {% from "_period_form.html" import period_fields %}
+      {{ period_fields("When was this name in use?", values) }}
+      {{ period_fields("Lifetime", values, prefix="lifetime_") }}
+
+  `values` comes from period_form_values(row) for a stored row, or from
+  periods.posted_values(request.form, prefix) when a form is shown again.
+  The route reads the fields back with periods.read_period(request.form, prefix).
+#}
+{% macro period_fields(legend, values=None, prefix="") %}
+{% set v = values or {"mode": "exact"} %}
+{% set mode = v.get("mode") or "exact" %}
+<fieldset class="period-form" data-period-form>
+  <legend>{{ legend }}</legend>
+  <div class="period-modes">
+    <label><input type="radio" name="{{ prefix }}mode" value="exact" {{ "checked" if mode == "exact" }}> Exact dates</label>
+    <label><input type="radio" name="{{ prefix }}mode" value="uncertain" {{ "checked" if mode == "uncertain" }}> Uncertain dates</label>
+    <label><input type="radio" name="{{ prefix }}mode" value="unknown" {{ "checked" if mode == "unknown" }}> Unknown</label>
+  </div>
+
+  <div class="period-mode" data-mode="exact">
+    <label>From <input type="date" name="{{ prefix }}start" value="{{ v.get('start') or '' }}"></label>
+    <label>Until <input type="date" name="{{ prefix }}end" value="{{ v.get('end') or '' }}" data-end-field></label>
+    <label class="inline"><input type="checkbox" name="{{ prefix }}exact_ongoing" value="1" data-ongoing {{ "checked" if v.get("exact_ongoing") }}> Still open</label>
+    <p class="hint">The period runs from the first date up to, but not including, the second.</p>
+  </div>
+
+  <div class="period-mode" data-mode="uncertain">
+    <div class="window">
+      <span class="window-label">Started</span>
+      <label>no earlier than <input type="date" name="{{ prefix }}start_earliest" value="{{ v.get('start_earliest') or '' }}"></label>
+      <label>no later than <input type="date" name="{{ prefix }}start_latest" value="{{ v.get('start_latest') or '' }}"></label>
+    </div>
+    <div class="window">
+      <span class="window-label">Ended</span>
+      <label>no earlier than <input type="date" name="{{ prefix }}end_earliest" value="{{ v.get('end_earliest') or '' }}" data-end-field></label>
+      <label>no later than <input type="date" name="{{ prefix }}end_latest" value="{{ v.get('end_latest') or '' }}" data-end-field></label>
+    </div>
+    <label class="inline"><input type="checkbox" name="{{ prefix }}uncertain_ongoing" value="1" data-ongoing {{ "checked" if v.get("uncertain_ongoing") }}> Still open</label>
+    <p class="hint">Leave a date empty when it is not known. "Sometime in the 1980s" is no earlier than 1980-01-01 and no later than 1989-12-31.</p>
+  </div>
+
+  <div class="period-mode" data-mode="unknown">
+    <p class="hint">Nothing is recorded about when this started or ended.</p>
+  </div>
+</fieldset>
+{% endmacro %}

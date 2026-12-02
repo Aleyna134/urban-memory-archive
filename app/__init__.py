@@ -1,1 +1,44 @@
 """Urban Memory Archive — Flask application package."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from flask import Flask, render_template
+
+from . import auth, periods
+
+
+def create_app() -> Flask:
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+    app = Flask(__name__, instance_relative_config=True)
+    app.config.update(
+        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY", "change-me"),
+        UPLOAD_FOLDER=str(Path(app.instance_path) / "uploads"),
+        MAX_CONTENT_LENGTH=16 * 1024 * 1024,
+    )
+    Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
+
+    auth.init_app(app)
+    periods.init_app(app)
+
+    from .blueprints import home, users
+
+    app.register_blueprint(home.bp)
+    app.register_blueprint(users.bp)
+
+    @app.errorhandler(403)
+    def forbidden(error):
+        return render_template("errors/403.html"), 403
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(413)
+    def too_large(error):
+        return render_template("errors/413.html"), 413
+
+    return app

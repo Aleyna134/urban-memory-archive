@@ -9,8 +9,12 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 -- ---------------------------------------------------------------------------
 CREATE TABLE app_user (
     user_id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    username      text        NOT NULL CHECK (btrim(username) <> ''),
-    email         text        NOT NULL CHECK (email LIKE '%_@_%'),
+    username      text        NOT NULL
+                  CONSTRAINT app_user_username_check
+                  CHECK (username <> '' AND username !~ '\s'),
+    email         text        NOT NULL
+                  CONSTRAINT app_user_email_check
+                  CHECK (email ~ '^[^@\s]+@[^@\s]+$'),
     password_hash text        NOT NULL,
     role          text        NOT NULL DEFAULT 'contributor'
                   CHECK (role IN ('contributor', 'curator', 'admin')),
@@ -53,7 +57,12 @@ CREATE TABLE place_type (
     code          text NOT NULL UNIQUE CHECK (code ~ '^[a-z][a-z0-9_]{1,30}$'),
     name          text NOT NULL,
     detail_table  name UNIQUE,               -- set by add_detail_field(), never by the app
-    is_active     boolean NOT NULL DEFAULT true
+    is_active     boolean NOT NULL DEFAULT true,
+    -- The detail table name is executed as an identifier by the functions in
+    -- 003 and 004, so it can only ever be the name derived from the code. This
+    -- also fixes the code of a type once its detail table exists.
+    CONSTRAINT place_type_detail_table_ck
+        CHECK (detail_table IS NULL OR detail_table::text = 'place_detail_' || code)
 );
 
 -- ---------------------------------------------------------------------------
@@ -61,15 +70,22 @@ CREATE TABLE place_type (
 --
 -- Every temporal row is in exactly one of two modes:
 --   EXACT      valid_period is set ([start, end) or [start, ∞)); the four bound
---              columns are NULL. Integrity constraints (EXCLUDE) apply here.
+--              columns are NULL.
 --   UNCERTAIN  valid_period is NULL; the start lies in [start_earliest,
 --              start_latest] and the end in [end_earliest, end_latest]. A NULL
---              bound means "unknown". No overlap constraint applies.
+--              bound means "unknown".
 -- is_ongoing = true means "known not to have ended yet".
 --
 -- Two generated columns are derived from these and are what queries should use:
 --   possible_period  the widest span in which the fact MAY have held
 --   certain_period   the span in which the fact DEFINITELY held (may be empty)
+--
+-- The overlap constraints (EXCLUDE) are on certain_period: two names
+-- (addresses, types) of one place conflict only where both are certain. For an
+-- exact row that is its whole period; for an uncertain row it is the core
+-- between its windows, and often empty, so rows that only possibly overlap are
+-- always accepted. The constraints are deferrable so they are checked at the
+-- end of a statement, and one UPDATE can move the boundary between two rows.
 -- ---------------------------------------------------------------------------
 CREATE FUNCTION fuzzy_ok(vp daterange, se date, sl date, ee date, el date, ongoing boolean)
 RETURNS boolean
@@ -80,13 +96,18 @@ LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
             AND NOT isempty(vp)
             AND NOT lower_inf(vp)
             AND ongoing = upper_inf(vp)
+            -- 'infinity' is a legal date value but not a known date
+            AND isfinite(lower(vp))
+            AND (upper_inf(vp) OR isfinite(upper(vp)))
         ELSE
-                (se IS NULL OR sl IS NULL OR se <= sl)
+                coalesce(isfinite(se), true) AND coalesce(isfinite(sl), true)
+            AND coalesce(isfinite(ee), true) AND coalesce(isfinite(el), true)
+            AND (se IS NULL OR sl IS NULL OR se <= sl)
             AND (ee IS NULL OR el IS NULL OR ee <= el)
             AND (se IS NULL OR el IS NULL OR se <  el)
             AND (NOT ongoing OR (ee IS NULL AND el IS NULL))
             -- a fully pinned-down row is exact and must be stored as valid_period,
-            -- otherwise uncertain mode could be used to dodge the EXCLUDE constraint
+            -- so every fact has one representation
             AND NOT (    se IS NOT NULL AND sl IS NOT NULL AND se = sl
                      AND (ongoing OR (ee IS NOT NULL AND el IS NOT NULL AND ee = el)))
     END
@@ -154,7 +175,7 @@ CREATE INDEX place_merged_into_idx ON place (merged_into_id) WHERE merged_into_i
 -- ---------------------------------------------------------------------------
 -- Name history. is_primary = false marks an alias: a name used alongside the
 -- primary one (also where conflicting names land after a merge). The overlap
--- constraint applies only to exact, primary names.
+-- constraint applies only to primary names.
 -- ---------------------------------------------------------------------------
 CREATE TABLE place_name (
     place_name_id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -178,8 +199,9 @@ CREATE TABLE place_name (
     CONSTRAINT place_name_period_ck CHECK
         (fuzzy_ok(valid_period, start_earliest, start_latest, end_earliest, end_latest, is_ongoing)),
     CONSTRAINT place_name_no_overlap EXCLUDE USING gist
-        (place_id WITH =, valid_period WITH &&)
-        WHERE (valid_period IS NOT NULL AND is_primary)
+        (place_id WITH =, certain_period WITH &&)
+        WHERE (is_primary)
+        DEFERRABLE INITIALLY IMMEDIATE
 );
 CREATE INDEX place_name_place_idx ON place_name (place_id);
 
@@ -210,8 +232,8 @@ CREATE TABLE place_address (
     CONSTRAINT place_address_period_ck CHECK
         (fuzzy_ok(valid_period, start_earliest, start_latest, end_earliest, end_latest, is_ongoing)),
     CONSTRAINT place_address_no_overlap EXCLUDE USING gist
-        (place_id WITH =, valid_period WITH &&)
-        WHERE (valid_period IS NOT NULL)
+        (place_id WITH =, certain_period WITH &&)
+        DEFERRABLE INITIALLY IMMEDIATE
 );
 CREATE INDEX place_address_place_idx ON place_address (place_id);
 
@@ -239,8 +261,8 @@ CREATE TABLE place_type_assignment (
     CONSTRAINT place_type_assignment_period_ck CHECK
         (fuzzy_ok(valid_period, start_earliest, start_latest, end_earliest, end_latest, is_ongoing)),
     CONSTRAINT place_type_assignment_no_overlap EXCLUDE USING gist
-        (place_id WITH =, valid_period WITH &&)
-        WHERE (valid_period IS NOT NULL)
+        (place_id WITH =, certain_period WITH &&)
+        DEFERRABLE INITIALLY IMMEDIATE
 );
 CREATE INDEX place_type_assignment_place_idx ON place_type_assignment (place_id);
 
@@ -262,7 +284,10 @@ CREATE TRIGGER place_touch BEFORE UPDATE ON place
 CREATE FUNCTION trg_reject_merged_place() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-    IF (SELECT status FROM place WHERE place_id = NEW.place_id) = 'merged' THEN
+    -- FOR KEY SHARE is the lock the foreign-key check takes anyway. It makes this
+    -- statement wait for a merge that is in progress on the place and then see
+    -- the committed status, instead of reading 'active' from before the merge.
+    IF (SELECT status FROM place WHERE place_id = NEW.place_id FOR KEY SHARE) = 'merged' THEN
         RAISE EXCEPTION 'place % has been merged into another place and is frozen', NEW.place_id
             USING ERRCODE = 'check_violation';
     END IF;
@@ -282,7 +307,7 @@ CREATE TRIGGER place_type_assignment_reject_merged BEFORE INSERT OR UPDATE ON pl
 CREATE FUNCTION haversine_km(lat1 double precision, lon1 double precision,
                              lat2 double precision, lon2 double precision)
 RETURNS double precision
-LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
     SELECT 2 * 6371.0088 * asin(sqrt(least(1.0,
                power(sin(radians(lat2 - lat1) / 2), 2)
              + cos(radians(lat1)) * cos(radians(lat2))
@@ -291,7 +316,8 @@ $$;
 
 -- ---------------------------------------------------------------------------
 -- place_current: one row per place with its most recent primary name, address
--- and type. "Most recent" = open-ended first, then latest possible end.
+-- and type. "Most recent" = known to be still in use first, then no known end,
+-- then the latest possible end.
 -- ---------------------------------------------------------------------------
 CREATE VIEW place_current AS
 SELECT p.place_id,
@@ -312,7 +338,8 @@ LEFT JOIN LATERAL (
     SELECT pn.name
     FROM place_name pn
     WHERE pn.place_id = p.place_id AND pn.is_primary
-    ORDER BY upper_inf(pn.possible_period) DESC,
+    ORDER BY pn.is_ongoing DESC,
+             upper_inf(pn.possible_period) DESC,
              upper(pn.possible_period) DESC NULLS LAST,
              lower(pn.possible_period) DESC NULLS LAST,
              pn.place_name_id DESC
@@ -322,7 +349,8 @@ LEFT JOIN LATERAL (
     SELECT pa.address_text, pa.neighbourhood_id, pa.latitude, pa.longitude
     FROM place_address pa
     WHERE pa.place_id = p.place_id
-    ORDER BY upper_inf(pa.possible_period) DESC,
+    ORDER BY pa.is_ongoing DESC,
+             upper_inf(pa.possible_period) DESC,
              upper(pa.possible_period) DESC NULLS LAST,
              lower(pa.possible_period) DESC NULLS LAST,
              pa.place_address_id DESC
@@ -332,7 +360,8 @@ LEFT JOIN LATERAL (
     SELECT pta.place_type_id
     FROM place_type_assignment pta
     WHERE pta.place_id = p.place_id
-    ORDER BY upper_inf(pta.possible_period) DESC,
+    ORDER BY pta.is_ongoing DESC,
+             upper_inf(pta.possible_period) DESC,
              upper(pta.possible_period) DESC NULLS LAST,
              lower(pta.possible_period) DESC NULLS LAST,
              pta.place_type_assignment_id DESC

@@ -1,7 +1,8 @@
 -- 002_contributions.sql — submissions, moderation, partitioned log, collections
 
 -- ---------------------------------------------------------------------------
--- Moderation log: range-partitioned by year on logged_at.
+-- Moderation log: range-partitioned by year on logged_at. A log year is the
+-- calendar year in Ankara, so the boundaries name the Europe/Istanbul zone.
 -- There is deliberately no DEFAULT partition; see docs/SCHEMA_DECISIONS.md §7.
 -- ---------------------------------------------------------------------------
 CREATE TABLE moderation_log (
@@ -24,16 +25,18 @@ CREATE TABLE moderation_log (
 ) PARTITION BY RANGE (logged_at);
 
 CREATE TABLE moderation_log_2025 PARTITION OF moderation_log
-    FOR VALUES FROM ('2025-01-01 00:00:00+00') TO ('2026-01-01 00:00:00+00');
+    FOR VALUES FROM ('2025-01-01 00:00:00 Europe/Istanbul') TO ('2026-01-01 00:00:00 Europe/Istanbul');
 CREATE TABLE moderation_log_2026 PARTITION OF moderation_log
-    FOR VALUES FROM ('2026-01-01 00:00:00+00') TO ('2027-01-01 00:00:00+00');
+    FOR VALUES FROM ('2026-01-01 00:00:00 Europe/Istanbul') TO ('2027-01-01 00:00:00 Europe/Istanbul');
 CREATE TABLE moderation_log_2027 PARTITION OF moderation_log
-    FOR VALUES FROM ('2027-01-01 00:00:00+00') TO ('2028-01-01 00:00:00+00');
+    FOR VALUES FROM ('2027-01-01 00:00:00 Europe/Istanbul') TO ('2028-01-01 00:00:00 Europe/Istanbul');
 
 CREATE INDEX moderation_log_target_idx ON moderation_log (target_kind, target_id);
 
 -- ---------------------------------------------------------------------------
--- Place review: stamp + validate + log (the place table is defined in 001)
+-- Review workflow, shared by place and submission (the place table is defined
+-- in 001): a row is created pending, is decided once by an active curator or
+-- admin, and its review record cannot be altered afterwards.
 -- ---------------------------------------------------------------------------
 CREATE FUNCTION trg_review_before() RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -42,22 +45,46 @@ DECLARE
     v_new text;
 BEGIN
     IF TG_TABLE_NAME = 'place' THEN
-        v_old := OLD.review_status;  v_new := NEW.review_status;
+        v_new := NEW.review_status;
     ELSE
-        v_old := OLD.status;         v_new := NEW.status;
+        v_new := NEW.status;
     END IF;
 
-    IF v_new IS DISTINCT FROM v_old THEN
-        IF v_old <> 'pending' THEN
-            RAISE EXCEPTION '% % was already reviewed (%); a decision cannot be changed',
-                TG_TABLE_NAME, TG_ARGV[0], v_old USING ERRCODE = 'check_violation';
+    IF TG_OP = 'INSERT' THEN
+        IF v_new <> 'pending' OR NEW.reviewed_by IS NOT NULL OR NEW.reviewed_at IS NOT NULL THEN
+            RAISE EXCEPTION 'a new % is created pending and is reviewed afterwards', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
         END IF;
+        RETURN NEW;
+    END IF;
+
+    IF TG_TABLE_NAME = 'place' THEN
+        v_old := OLD.review_status;
+    ELSE
+        v_old := OLD.status;
+    END IF;
+
+    IF v_old <> 'pending' THEN
+        IF v_new IS DISTINCT FROM v_old THEN
+            RAISE EXCEPTION '% was already reviewed (%); a decision cannot be changed',
+                TG_TABLE_NAME, v_old USING ERRCODE = 'check_violation';
+        END IF;
+        -- review_note exists on submission only, hence the jsonb lookup
+        IF NEW.reviewed_by IS DISTINCT FROM OLD.reviewed_by
+           OR NEW.reviewed_at IS DISTINCT FROM OLD.reviewed_at
+           OR (to_jsonb(NEW) -> 'review_note') IS DISTINCT FROM (to_jsonb(OLD) -> 'review_note') THEN
+            RAISE EXCEPTION 'the review record of a % cannot be changed after the decision', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+    ELSIF v_new <> 'pending' THEN
         IF NEW.reviewed_by IS NULL THEN
             RAISE EXCEPTION 'reviewed_by must be set when a % is reviewed', TG_TABLE_NAME
                 USING ERRCODE = 'not_null_violation';
         END IF;
         PERFORM assert_role(NEW.reviewed_by, 'curator', 'admin');
         NEW.reviewed_at := now();
+    ELSE
+        NEW.reviewed_at := NULL;
     END IF;
     RETURN NEW;
 END;
@@ -72,8 +99,8 @@ BEGIN
 END;
 $$;
 
-CREATE TRIGGER place_review_before BEFORE UPDATE OF review_status ON place
-    FOR EACH ROW EXECUTE FUNCTION trg_review_before('review');
+CREATE TRIGGER place_review_before BEFORE INSERT OR UPDATE ON place
+    FOR EACH ROW EXECUTE FUNCTION trg_review_before();
 CREATE TRIGGER place_review_after AFTER UPDATE OF review_status ON place
     FOR EACH ROW WHEN (OLD.review_status IS DISTINCT FROM NEW.review_status)
     EXECUTE FUNCTION trg_place_review_after();
@@ -117,8 +144,8 @@ BEGIN
 END;
 $$;
 
-CREATE TRIGGER submission_review_before BEFORE UPDATE OF status ON submission
-    FOR EACH ROW EXECUTE FUNCTION trg_review_before('status');
+CREATE TRIGGER submission_review_before BEFORE INSERT OR UPDATE ON submission
+    FOR EACH ROW EXECUTE FUNCTION trg_review_before();
 CREATE TRIGGER submission_review_after AFTER UPDATE OF status ON submission
     FOR EACH ROW WHEN (OLD.status IS DISTINCT FROM NEW.status)
     EXECUTE FUNCTION trg_submission_review_after();
