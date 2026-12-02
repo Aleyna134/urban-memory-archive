@@ -5,3 +5,5 @@
 -- create them; the migrations do that.
 CREATE ROLE uma LOGIN PASSWORD 'uma';
 CREATE DATABASE uma OWNER uma ENCODING 'UTF8';
+-- The archive is about Ankara: dates and year boundaries are read in local time.
+ALTER DATABASE uma SET timezone TO 'Europe/Istanbul';

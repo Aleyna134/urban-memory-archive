@@ -188,6 +188,27 @@ def test_one_row_per_place_when_several_names_match(conn, world):
     assert float(rows[0]["similarity"]) == 1.0
 
 
+def test_equally_good_former_names_report_the_one_entered_first(conn, world):
+    # Both former names fold to the same key and score 1.
+    place_id = make_bare_place(conn, exact=("1950-01-01", None))
+    first = add_name(conn, place_id, "Kervan Sineması", exact=("1950-01-01", "1960-01-01"))
+    add_name(conn, place_id, "Kervan Sinemasi", exact=("1960-01-01", "1970-01-01"))
+    add_name(conn, place_id, "Yıldız Pasajı", exact=("1970-01-01", None))
+    add_address(conn, place_id, world["neighbourhood"], exact=("1950-01-01", None))
+    add_type(conn, place_id, world["place_type"], exact=("1950-01-01", None))
+    review_place(conn, place_id, world["curator"])
+
+    def matched():
+        return [row["matched_name"] for row in rows_for(search(conn, name="kervan sinemasi"),
+                                                         place_id)]
+
+    assert matched() == ["Kervan Sineması"]
+    # An update writes a new row version, so the first name now lies after the
+    # second one in the table; the result must not follow that order.
+    conn.execute("UPDATE place_name SET name = name WHERE place_name_id = %s", (first,))
+    assert matched() == ["Kervan Sineması"]
+
+
 def test_ranked_by_similarity_then_name(conn, world):
     exact_hit = simple_place(conn, world, "Yeni Sinema", exact=("1960-01-01", "1990-01-01"))
     longer = simple_place(conn, world, "Çiftlik Sineması", exact=("1960-01-01", "1990-01-01"))

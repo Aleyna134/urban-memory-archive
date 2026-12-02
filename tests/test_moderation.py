@@ -243,7 +243,8 @@ def test_rejecting_stores_the_note_and_it_reaches_the_log(conn, world):
                             note="  Please name the newspaper and the date.  ")
 
     assert row["status"] == "rejected"
-    stored = db.fetch_one("submissions/get_submission", conn=conn, submission_id=submission_id)
+    stored = db.fetch_one("submissions/get_submission", conn=conn, submission_id=submission_id,
+                           viewer_id=world["curator"])
     assert stored["review_note"] == "Please name the newspaper and the date."
     assert stored["reviewed_by"] == world["curator"]
     entries = log_entries(conn, "submission", submission_id)
@@ -256,7 +257,8 @@ def test_a_blank_note_is_stored_as_no_note(conn, world):
 
     decide_submission(conn, submission_id, "approved", world["curator"], note="   ")
 
-    stored = db.fetch_one("submissions/get_submission", conn=conn, submission_id=submission_id)
+    stored = db.fetch_one("submissions/get_submission", conn=conn, submission_id=submission_id,
+                           viewer_id=world["curator"])
     assert stored["review_note"] is None
     assert log_entries(conn, "submission", submission_id)[0]["note"] is None
 
@@ -289,7 +291,8 @@ def test_a_decided_submission_cannot_be_decided_again(conn, world, second_decisi
     with rejected(conn, pg.CheckViolation):
         decide_submission(conn, submission_id, second_decision, other_curator, note="Changed.")
 
-    stored = db.fetch_one("submissions/get_submission", conn=conn, submission_id=submission_id)
+    stored = db.fetch_one("submissions/get_submission", conn=conn, submission_id=submission_id,
+                           viewer_id=world["curator"])
     assert (stored["status"], stored["reviewed_by"], stored["review_note"]) == (
         "approved", world["curator"], "Fine.")
     assert len(log_entries(conn, "submission", submission_id)) == 1

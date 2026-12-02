@@ -342,7 +342,9 @@ CREATE TABLE report_view (
 
 -- closed_cinemas: one row per period in which a public place was a cinema and
 -- that has ended, either because the type changed or because the place closed.
--- The name is the one in use during the cinema period.
+-- The name and the neighbourhood are the ones the place had during the cinema
+-- period (the latest of them when there were several), falling back to the
+-- current ones when no name or address row covers that period.
 --
 -- type_trend: for each of the last 20 years, neighbourhood and type, how many
 -- public places were there. A place counts under every type and neighbourhood
@@ -362,7 +364,6 @@ INSERT INTO report_view (view_code, view_name, title, definition) VALUES
     JOIN place_type pt         ON pt.place_type_id = a.place_type_id AND pt.code = 'cinema'
     JOIN place p               ON p.place_id = a.place_id
     JOIN place_current pc      ON pc.place_id = p.place_id
-    LEFT JOIN neighbourhood nb ON nb.neighbourhood_id = pc.neighbourhood_id
     LEFT JOIN LATERAL (
         SELECT pn.name
         FROM place_name pn
@@ -371,6 +372,16 @@ INSERT INTO report_view (view_code, view_name, title, definition) VALUES
         ORDER BY upper(pn.possible_period) DESC NULLS FIRST, pn.place_name_id DESC
         LIMIT 1
     ) nm ON true
+    LEFT JOIN LATERAL (
+        SELECT pa.neighbourhood_id
+        FROM place_address pa
+        WHERE pa.place_id = p.place_id
+          AND pa.possible_period && a.possible_period
+        ORDER BY upper(pa.possible_period) DESC NULLS FIRST, pa.place_address_id DESC
+        LIMIT 1
+    ) ad ON true
+    LEFT JOIN neighbourhood nb
+           ON nb.neighbourhood_id = coalesce(ad.neighbourhood_id, pc.neighbourhood_id)
     WHERE p.status = 'active'
       AND p.review_status = 'approved'
       AND (NOT upper_inf(a.possible_period) OR NOT upper_inf(p.possible_period))
@@ -390,8 +401,9 @@ $def$),
                bool_or(    p.certain_period  && y.span
                        AND ta.certain_period && y.span
                        AND pa.certain_period && y.span) AS is_confirmed
-        FROM generate_series(extract(year FROM current_date)::int - 19,
-                             extract(year FROM current_date)::int) AS g (year)
+        FROM generate_series(
+                 extract(year FROM now() AT TIME ZONE 'Europe/Istanbul')::int - 19,
+                 extract(year FROM now() AT TIME ZONE 'Europe/Istanbul')::int) AS g (year)
         CROSS JOIN LATERAL (SELECT g.year,
                                    daterange(make_date(g.year, 1, 1),
                                              make_date(g.year + 1, 1, 1)) AS span) y

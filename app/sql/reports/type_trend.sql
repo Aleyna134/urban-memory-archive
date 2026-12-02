@@ -25,7 +25,11 @@
 -- Public places only: status 'active' and review_status 'approved'.
 --
 -- The window
---   generate_series produces the 20 years ending with the year of current_date.
+--   generate_series produces the 20 years ending with the current year in
+--   Europe/Istanbul. now() AT TIME ZONE 'Europe/Istanbul' gives the local
+--   wall-clock time there, so the year does not depend on the session's time
+--   zone; the type_trend report view computes it with the same expression, so
+--   the live report and the published view always cover the same years.
 --   The year span of Y is daterange(make_date(Y,1,1), make_date(Y+1,1,1)): from
 --   1 January inclusive to the next 1 January exclusive.
 --
@@ -67,15 +71,16 @@
 --   No index is needed at the size of a city archive. EXPLAIN ANALYZE on the
 --   seed data (60 address rows, 25 of them in the busiest neighbourhood) showed:
 --   a Seq Scan on place_address with Filter (neighbourhood_id = ...), since
---   there is no index on that column; a nested loop over the 20 years with the
+--   there is no index on that column unless the managed index
+--   place_address_neighbourhood has been created; a nested loop over the 20 years with the
 --   range tests as Join Filters; Index Scans on place_type_assignment_place_idx
 --   and place_pkey to reach the type rows and the place; 1.4 ms in total. The
 --   work grows with the number of address rows in one neighbourhood times 20.
 WITH report_year AS (
     SELECT g.year,
            daterange(make_date(g.year, 1, 1), make_date(g.year + 1, 1, 1)) AS span
-    FROM generate_series(extract(year FROM current_date)::int - 19,
-                         extract(year FROM current_date)::int) AS g (year)
+    FROM generate_series(extract(year FROM now() AT TIME ZONE 'Europe/Istanbul')::int - 19,
+                         extract(year FROM now() AT TIME ZONE 'Europe/Istanbul')::int) AS g (year)
 ),
 place_in_year AS (
     SELECT y.year,

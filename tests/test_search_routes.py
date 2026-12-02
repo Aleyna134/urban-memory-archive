@@ -66,6 +66,22 @@ def test_non_numeric_filters_show_a_message_instead_of_failing(client):
     assert "places found" not in page
 
 
+def test_year_outside_the_calendar_shows_a_message_about_the_year(client):
+    for year in ("0", "-1", "10000", "2147483647"):
+        response = client.get("/search", query_string={"year": year})
+        page = response.get_data(as_text=True)
+        assert response.status_code == 200
+        assert "The year must be between 1 and 9999." in page
+        assert "places found" not in page
+
+
+def test_first_and_last_calendar_year_are_searched(client):
+    for year in ("1", "9999"):
+        page = client.get("/search", query_string={"year": year}).get_data(as_text=True)
+        assert "places found" in page
+        assert "The year must be" not in page
+
+
 def test_pending_places_are_not_listed(client, conn):
     name = unique("Cinema")
     make_place(conn, name, make_neighbourhood(conn), make_place_type(conn), exact=LIFETIME)

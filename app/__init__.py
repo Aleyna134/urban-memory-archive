@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -13,9 +14,17 @@ from . import auth, periods
 def create_app() -> Flask:
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
+    # Sessions are signed with this key, so a publicly known value would let
+    # anyone forge a login. Without a key of its own the application makes one
+    # up for this run; logins then last until the server restarts.
+    secret_key = os.environ.get("FLASK_SECRET_KEY", "")
+    if secret_key in ("", "change-me"):
+        secret_key = secrets.token_hex(32)
+
     app = Flask(__name__, instance_relative_config=True)
     app.config.update(
-        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY", "change-me"),
+        SECRET_KEY=secret_key,
+        SESSION_COOKIE_SAMESITE="Lax",
         UPLOAD_FOLDER=str(Path(app.instance_path) / "uploads"),
         MAX_CONTENT_LENGTH=16 * 1024 * 1024,
     )

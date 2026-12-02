@@ -96,7 +96,10 @@ CREATE TRIGGER place_merge_state BEFORE UPDATE ON place
 -- certain periods overlap, which is what the overlap constraints forbid.
 --   names      identical rows are dropped (a primary name is never dropped in
 --              favour of an alias); a primary name that conflicts with one of
---              the target's is kept but demoted to an alias
+--              the target's is kept but demoted to an alias, and so is one
+--              with no certain period at all when the target has a primary
+--              name: undated, it cannot conflict, and it would otherwise
+--              compete with the target's name for "current name"
 --   addresses  identical rows are dropped; an exact row is trimmed to the part
 --   / types    the target does not already cover (and dropped when nothing is
 --              left); an uncertain row that conflicts is dropped. The target
@@ -194,7 +197,8 @@ BEGIN
       AND s.is_primary
       AND EXISTS (SELECT 1 FROM place_name t
                   WHERE t.place_id = p_target AND t.is_primary
-                    AND t.certain_period && s.certain_period);
+                    AND (t.certain_period && s.certain_period
+                         OR isempty(s.certain_period)));
 
     UPDATE place_name SET place_id = p_target WHERE place_id = p_source;
 

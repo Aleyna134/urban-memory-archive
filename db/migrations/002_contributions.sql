@@ -176,6 +176,22 @@ CREATE INDEX submission_place_place_idx ON submission_place (place_id);
 CREATE TRIGGER submission_place_reject_merged BEFORE INSERT OR UPDATE ON submission_place
     FOR EACH ROW EXECUTE FUNCTION trg_reject_merged_place();
 
+-- A rejected place is not part of the archive, so nothing new is attached to
+-- it: no memory or source, and (below) no collection entry. Links made while
+-- the place was still pending stay; they are simply never shown publicly.
+CREATE FUNCTION trg_reject_rejected_place() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF (SELECT review_status FROM place WHERE place_id = NEW.place_id FOR KEY SHARE) = 'rejected' THEN
+        RAISE EXCEPTION 'place % was rejected and cannot be linked', NEW.place_id
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER submission_place_reject_rejected BEFORE INSERT OR UPDATE OF place_id ON submission_place
+    FOR EACH ROW EXECUTE FUNCTION trg_reject_rejected_place();
+
 -- ---------------------------------------------------------------------------
 -- Collections
 -- ---------------------------------------------------------------------------
@@ -201,3 +217,5 @@ CREATE TABLE collection_place (
 CREATE INDEX collection_place_place_idx ON collection_place (place_id);
 CREATE TRIGGER collection_place_reject_merged BEFORE INSERT OR UPDATE ON collection_place
     FOR EACH ROW EXECUTE FUNCTION trg_reject_merged_place();
+CREATE TRIGGER collection_place_reject_rejected BEFORE INSERT OR UPDATE OF place_id ON collection_place
+    FOR EACH ROW EXECUTE FUNCTION trg_reject_rejected_place();

@@ -110,6 +110,22 @@ def test_insert_collection_creates_an_unpublished_collection(conn):
     assert row["created_by"] == curator
 
 
+def test_insert_collection_by_a_contributor_or_inactive_curator_writes_nothing(conn):
+    contributor = make_user(conn, "contributor")
+    former = make_user(conn, "curator", is_active=False)
+    title = unique("Not allowed")
+
+    for creator in (contributor, former, -1):
+        assert db.fetch_one("collections/insert_collection", conn=conn, title=title,
+                            description=None, created_by=creator) is None
+    assert [r for r in db.fetch_all("collections/list_all", conn=conn) if r["title"] == title] == []
+
+
+def test_insert_collection_by_an_admin_is_allowed(conn):
+    admin = make_user(conn, "admin")
+    assert get_collection(conn, new_collection(conn, admin))["created_by"] == admin
+
+
 def test_blank_title_is_refused(conn):
     curator = make_user(conn, "curator")
     with rejected(conn, pg.CheckViolation):
@@ -143,6 +159,30 @@ def test_get_collection_of_unknown_id_returns_nothing(conn):
 
 
 # --- places in a collection ----------------------------------------------------------
+
+def test_add_place_counts_one_row_for_a_curator(conn):
+    curator = make_user(conn, "curator")
+    collection_id = new_collection(conn, curator)
+    place_id = a_place(conn)
+
+    assert db.execute("collections/add_place", conn=conn, collection_id=collection_id,
+                      place_id=place_id, note=None, added_by=curator) == 1
+    assert [r["place_id"] for r in collection_places(conn, collection_id, public_only=False)] \
+        == [place_id]
+
+
+def test_add_place_by_a_contributor_or_inactive_curator_writes_nothing(conn):
+    curator = make_user(conn, "curator")
+    contributor = make_user(conn, "contributor")
+    former = make_user(conn, "curator", is_active=False)
+    collection_id = new_collection(conn, curator)
+    place_id = a_place(conn)
+
+    for adder in (contributor, former):
+        assert db.execute("collections/add_place", conn=conn, collection_id=collection_id,
+                          place_id=place_id, note="no", added_by=adder) == 0
+    assert collection_places(conn, collection_id, public_only=False) == []
+
 
 def test_a_place_cannot_be_added_twice(conn):
     curator = make_user(conn, "curator")
@@ -275,9 +315,9 @@ def test_list_published_counts_only_public_places(conn):
     approved = a_place(conn, reviewer_id=curator)
     pending = a_place(conn)
     rejected_place = a_place(conn)
-    review_place(conn, rejected_place, curator, decision="rejected")
     for place_id in (approved, pending, rejected_place):
         add_place(conn, published, place_id, curator)
+    review_place(conn, rejected_place, curator, decision="rejected")
     set_published(conn, published, True, curator)
 
     rows = {r["collection_id"]: r for r in db.fetch_all("collections/list_published", conn=conn)}
@@ -407,3 +447,13 @@ def test_refreshing_an_unpublished_view_is_refused(conn):
     with rejected(conn, pg.ObjectNotInPrerequisiteState):
         db.execute("collections/refresh_report_view", conn=conn, view_code="type_trend",
                    actor_id=admin)
+
+
+def test_a_rejected_place_cannot_be_added(conn):
+    curator = make_user(conn, "curator")
+    collection_id = new_collection(conn, curator)
+    place_id = a_place(conn)
+    review_place(conn, place_id, curator, decision="rejected")
+
+    with rejected(conn, pg.CheckViolation):
+        add_place(conn, collection_id, place_id, curator)

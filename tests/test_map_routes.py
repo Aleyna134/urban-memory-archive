@@ -1,6 +1,8 @@
 """The map page and its JSON through the Flask routes."""
 from __future__ import annotations
 
+import re
+
 from helpers import (
     add_address,
     add_name,
@@ -45,6 +47,18 @@ def test_page_lists_the_places_of_the_year_without_scripts(client, conn):
 def test_invalid_year_on_the_page_falls_back_to_a_year_in_range(client):
     response = client.get("/map?year=soon")
     assert response.status_code == 200
+
+
+def test_year_outside_the_calendar_on_the_page_falls_back_to_the_default_year(client):
+    default = client.get("/map")
+    default_year = re.search(r'name="year" min="\d+" max="\d+" value="(\d+)"',
+                             default.get_data(as_text=True)).group(1)
+    for year in ("0", "-1", "10000", "2147483647"):
+        response = client.get(f"/map?year={year}")
+        page = response.get_data(as_text=True)
+        assert response.status_code == 200
+        assert f'value="{default_year}" data-year-number' in page
+        assert f"possibly active in {default_year}" in page
 
 
 def test_api_marks_a_place_confirmed_inside_its_exact_lifetime(client, conn):
@@ -129,3 +143,17 @@ def test_api_accepts_a_year_outside_the_range(client):
     response = client.get("/api/map?year=1000")
     assert response.status_code == 200
     assert response.get_json()["year"] == 1000
+
+
+def test_api_accepts_the_first_and_last_calendar_year(client):
+    for year in (1, 9999):
+        response = client.get(f"/api/map?year={year}")
+        assert response.status_code == 200
+        assert response.get_json()["year"] == year
+
+
+def test_api_rejects_a_year_outside_the_calendar(client):
+    for year in ("0", "-1", "10000", "2147483647"):
+        response = client.get(f"/api/map?year={year}")
+        assert response.status_code == 400
+        assert response.get_json()["error"] == "year must be between 1 and 9999"

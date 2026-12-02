@@ -65,7 +65,9 @@
 --   DISTINCT ON (place_id) keeps the first row of each place in the ORDER BY of
 --   matching_place: the highest score; on a tie the current name, so that
 --   matched_name stays NULL when the current name matched as well as a former
---   one; then primary names before aliases.
+--   one; then primary names before aliases; then the lowest place_name_id, so
+--   that with two equally good former names matched_name never depends on the
+--   physical order of rows.
 --
 -- Type and neighbourhood filters follow the history, not only the current values
 --   A place passes the type filter when any of its type rows has that type; with
@@ -112,6 +114,7 @@
 --     public place in order to sort by name.
 WITH matching_name AS (
     SELECT pn.place_id,
+           pn.place_name_id,
            pn.name,
            pn.is_primary,
            word_similarity(search_key(:name::text), search_key(pn.name)) AS score
@@ -168,7 +171,8 @@ matching_place AS (
     ORDER BY p.place_id,
              mn.score DESC,
              (mn.name = pc.name) DESC NULLS LAST,
-             mn.is_primary DESC
+             mn.is_primary DESC,
+             mn.place_name_id
 )
 SELECT mp.place_id,
        mp.name,

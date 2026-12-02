@@ -35,8 +35,13 @@ def _place_ids(form) -> list[int]:
     return list(dict.fromkeys(ids))
 
 
+def _viewer_id() -> int | None:
+    return g.user["user_id"] if g.user is not None else None
+
+
 def _chosen_places(place_ids: list[int]) -> list[dict]:
-    return db.fetch_all("submissions/list_places_by_ids", place_ids=place_ids)
+    return db.fetch_all("submissions/list_places_by_ids", place_ids=place_ids,
+                        viewer_id=_viewer_id())
 
 
 def _form_page(error: str | None = None):
@@ -108,9 +113,11 @@ def _visible_submission(submission_id: int) -> dict:
     """The submission, or 404 unless the viewer may see it.
 
     An approved submission is public; any other is visible to its submitter
-    and to curators and admins.
+    and to curators and admins. Its linked places are filtered by the query
+    for the same viewer.
     """
-    submission = db.fetch_one("submissions/get_submission", submission_id=submission_id)
+    submission = db.fetch_one("submissions/get_submission", submission_id=submission_id,
+                              viewer_id=_viewer_id())
     if submission is None:
         abort(404)
     if submission["status"] != "approved":

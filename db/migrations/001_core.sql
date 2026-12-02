@@ -11,7 +11,7 @@ CREATE TABLE app_user (
     user_id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     username      text        NOT NULL
                   CONSTRAINT app_user_username_check
-                  CHECK (username <> '' AND username !~ '\s'),
+                  CHECK (username <> '' AND username !~ '[\s@]'),
     email         text        NOT NULL
                   CONSTRAINT app_user_email_check
                   CHECK (email ~ '^[^@\s]+@[^@\s]+$'),

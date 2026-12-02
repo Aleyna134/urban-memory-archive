@@ -38,7 +38,7 @@
 
 <form class="inline" method="post" action="{{ url_for('admin.create_partition') }}">
   <label>Create partition for year
-    <input type="number" name="year" value="{{ next_year }}" min="2000" max="2100" required>
+    <input type="number" name="year" value="{{ next_year if next_year is not none else '' }}" min="2000" max="2100" required>
   </label>
   <button>Create partition</button>
 </form>

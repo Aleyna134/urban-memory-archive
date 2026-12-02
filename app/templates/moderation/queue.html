@@ -46,7 +46,7 @@
       <td>
         {% for place in submission.places %}
           <a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
-          {% if place.review_status == "pending" %}<span class="badge badge-pending">pending</span>{% endif %}{{ ", " if not loop.last }}
+          {% if place.review_status == "pending" %}<span class="badge badge-pending">pending</span>{% elif place.review_status == "rejected" %}<span class="badge badge-rejected">rejected</span>{% endif %}{{ ", " if not loop.last }}
         {% endfor %}
       </td>
       <td>{{ submission.age|age }}</td>

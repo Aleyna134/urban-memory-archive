@@ -11,8 +11,7 @@
 --   row   a JSON object {"column": value, ...}; psycopg turns it into a Python
 --         dict whose keys keep the view's column order, so the page can build
 --         the table header from the first row's keys
--- Order: the order in which the view was built (each view definition ends
--- with its own ORDER BY).
+-- Order: the order in which read_report_view returned the rows (see below).
 --
 -- Why a function
 --   The report views have different columns, and a query file cannot name a
@@ -25,8 +24,12 @@
 -- Why WITH ORDINALITY
 --   A set-returning function in FROM can be given WITH ORDINALITY, which adds
 --   a number counting the rows in the order the function produced them.
---   ORDER BY on that number states the row order explicitly instead of relying
---   on the plan.
+--   ORDER BY on that number keeps exactly that order through this query; it
+--   does not sort the rows by any column. read_report_view reads the
+--   materialized view without an ORDER BY of its own, so the order it returns
+--   is the order the rows were stored in when the view was last built or
+--   refreshed, which is the order given by the ORDER BY at the end of the
+--   view's definition.
 --
 -- Rejected by the database:
 --   the view is not published (or the code is unknown)

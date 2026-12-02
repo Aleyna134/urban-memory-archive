@@ -12,6 +12,11 @@ bp = Blueprint("search", __name__)
 RESULT_LIMIT = 100
 PICKER_LIMIT = 10
 
+# The query builds the year span with make_date(year, 1, 1) and
+# make_date(year + 1, 1, 1); a calendar year from 1 to 9999 is always valid there.
+FIRST_YEAR = 1
+LAST_YEAR = 9999
+
 
 def _whole_number(form, key: str, label: str, errors: list[str]) -> int | None:
     """A filter value as an integer; None when the box is empty or not a number."""
@@ -33,6 +38,8 @@ def search_page():
     place_type_id = _whole_number(args, "type", "The type", errors)
     neighbourhood_id = _whole_number(args, "neighbourhood", "The neighbourhood", errors)
     year = _whole_number(args, "year", "The year", errors)
+    if year is not None and not FIRST_YEAR <= year <= LAST_YEAR:
+        errors.append(f"The year must be between {FIRST_YEAR} and {LAST_YEAR}.")
 
     results = None
     if not errors:

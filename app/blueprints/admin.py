@@ -36,8 +36,9 @@ def partitions():
     year_text = request.args.get("year", "").strip()
     year = _year(year_text) if year_text else None
     log_error = None
-    if year_text and year is None:
-        log_error = "Enter the year as a whole number, for example 2024."
+    if year_text and (year is None or not 2000 <= year <= 2100):
+        year = None
+        log_error = "Enter the year as a whole number between 2000 and 2100."
     log = db.fetch_all("admin/list_log", year=year, limit=ROW_LIMIT)
     return render_template(
         "admin/partitions.html",

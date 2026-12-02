@@ -9,6 +9,7 @@ from helpers import (
     make_submission,
     make_user,
     merge_places,
+    review_place,
     unique,
 )
 
@@ -73,6 +74,17 @@ def test_a_pending_place_linked_to_a_submission_is_badged(client, conn, login):
     page = client.get("/moderation").get_data(as_text=True)
     assert f'href="/places/{place_id}">Badge Cinema</a>' in page
     assert "badge-pending" in page
+
+
+def test_a_rejected_place_linked_to_a_submission_is_badged(client, conn, login):
+    curator_id = make_user(conn, "curator")
+    place_id = pending_place(conn, "Refused Cinema")
+    make_submission(conn, make_user(conn), [place_id], title=unique("Linked"))
+    review_place(conn, place_id, curator_id, decision="rejected")
+    login(curator_id)
+    page = client.get("/moderation").get_data(as_text=True)
+    assert f'href="/places/{place_id}">Refused Cinema</a>' in page
+    assert '<span class="badge badge-rejected">rejected</span>' in page
 
 
 def test_the_kind_filter_narrows_the_submissions(client, conn, login):

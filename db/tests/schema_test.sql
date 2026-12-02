@@ -29,6 +29,13 @@ BEGIN
     IF p_cond IS NOT TRUE THEN RAISE EXCEPTION 'TEST FAILED: %', p_msg; END IF;
 END $$;
 
+DO $$
+BEGIN
+    INSERT INTO app_user (username, email, password_hash) VALUES ('t@name', 't_at@example.com', 'x');
+    RAISE EXCEPTION 'TEST FAILED: username that looks like an e-mail address accepted';
+EXCEPTION WHEN check_violation THEN NULL;
+END $$;
+
 -- ------------------------------------------------- 1. temporal derivations
 DO $$
 DECLARE p bigint := pg_temp.new_place(); r record;
@@ -466,6 +473,48 @@ BEGIN
     EXCEPTION WHEN check_violation THEN NULL; END;
 END $$;
 
+-- ------------------------------------------ 6a. merge: undated primary names
+DO $$
+DECLARE
+    src bigint := pg_temp.new_place();
+    tgt bigint := pg_temp.new_place();
+BEGIN
+    INSERT INTO place_name (place_id, name) VALUES (tgt, 'Kept Name');
+    INSERT INTO place_name (place_id, name) VALUES (src, 'Undated Source Name');
+    PERFORM merge_places(src, tgt, pg_temp.uid('t_curator'));
+    PERFORM pg_temp.ok((SELECT NOT is_primary FROM place_name
+                        WHERE place_id = tgt AND name = 'Undated Source Name'),
+                       'an undated primary name of the source becomes an alias');
+    PERFORM pg_temp.ok((SELECT name = 'Kept Name' FROM place_current WHERE place_id = tgt),
+                       'the target keeps its current name after the merge');
+END $$;
+
+-- ------------------------------------------- 6a. links to rejected places
+DO $$
+DECLARE
+    p bigint := pg_temp.new_place();
+    s bigint; c bigint;
+BEGIN
+    INSERT INTO submission (submitted_by, kind, title, body) VALUES (pg_temp.uid('t_contrib'), 'memory', 'early', 'b')
+    RETURNING submission_id INTO s;
+    INSERT INTO submission_place VALUES (s, p);
+    UPDATE place SET review_status = 'rejected', reviewed_by = pg_temp.uid('t_curator') WHERE place_id = p;
+    PERFORM pg_temp.ok(EXISTS (SELECT 1 FROM submission_place WHERE submission_id = s AND place_id = p),
+                       'a link made before the rejection stays');
+    INSERT INTO submission (submitted_by, kind, title, body) VALUES (pg_temp.uid('t_contrib'), 'memory', 'late', 'b')
+    RETURNING submission_id INTO s;
+    BEGIN
+        INSERT INTO submission_place VALUES (s, p);
+        RAISE EXCEPTION 'TEST FAILED: submission linked to a rejected place';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    INSERT INTO collection (title, created_by) VALUES ('T rejected', pg_temp.uid('t_curator'))
+    RETURNING collection_id INTO c;
+    BEGIN
+        INSERT INTO collection_place (collection_id, place_id) VALUES (c, p);
+        RAISE EXCEPTION 'TEST FAILED: rejected place added to a collection';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+END $$;
+
 -- ---------------------------------- 6b. merge: review status, trimming, lifetime
 DO $$
 DECLARE
@@ -716,8 +765,13 @@ BEGIN
     WHERE place_id = q;
     INSERT INTO place_name (place_id, name, valid_period) VALUES (q, 'Dönüşen Sinema', '[1990-01-01,2015-01-01)');
     INSERT INTO place_name (place_id, name, valid_period, is_ongoing) VALUES (q, 'Dönüşen Kitabevi', '[2015-01-01,)', true);
+    -- it moved when it changed: the bookstore years are spent elsewhere
+    INSERT INTO place_address (place_id, neighbourhood_id, latitude, longitude, valid_period)
+    VALUES (q, pg_temp.nid(), 39.92, 32.85, '[1990-01-01,2015-01-01)');
+    INSERT INTO neighbourhood (district, name) VALUES ('T-District', 'T-Yeni Semt');
     INSERT INTO place_address (place_id, neighbourhood_id, latitude, longitude, valid_period, is_ongoing)
-    VALUES (q, pg_temp.nid(), 39.92, 32.85, '[1990-01-01,)', true);
+    SELECT q, neighbourhood_id, 39.94, 32.86, '[2015-01-01,)', true
+    FROM neighbourhood WHERE district = 'T-District' AND name = 'T-Yeni Semt';
     INSERT INTO place_type_assignment (place_id, place_type_id, valid_period)
     VALUES (q, t, '[1990-01-01,2015-01-01)');
     INSERT INTO place_type_assignment (place_id, place_type_id, valid_period, is_ongoing)
@@ -741,6 +795,9 @@ BEGIN
     SELECT count(*) INTO n FROM read_report_view('closed_cinemas') v
     WHERE v ->> 'name' = 'Dönüşen Sinema' AND v ->> 'cinema_until' = '2015-01-01';
     PERFORM pg_temp.ok(n = 1, 'a cinema that became something else is a closed cinema, under its cinema name');
+    SELECT count(*) INTO n FROM read_report_view('closed_cinemas') v
+    WHERE v ->> 'name' = 'Dönüşen Sinema' AND v ->> 'neighbourhood' = 'T-Kızılay';
+    PERFORM pg_temp.ok(n = 1, 'a closed cinema is listed in the neighbourhood it had as a cinema');
     PERFORM pg_temp.ok((SELECT array_agg(k) = ARRAY['place_id', 'name', 'district', 'neighbourhood',
                                                     'cinema_from', 'cinema_until']
                         FROM (SELECT json_object_keys(v) AS k

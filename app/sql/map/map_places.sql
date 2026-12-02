@@ -11,11 +11,12 @@
 -- Result: one row per public place (status 'active' and review_status 'approved')
 -- that was confirmed or possibly active in :year and can be drawn
 --   place_id
---   name             primary name valid in :year
+--   name             the name valid in :year: a primary name when one
+--                    overlaps the year, otherwise an alias that does
 --   latitude, longitude, address_text, neighbourhood, district
 --                    the address valid in :year; all from the same address row
 --   place_type_id, place_type
---                    the type valid in :year
+--                    the type valid in :year; with :place_type_id, that type
 --   certainty        'confirmed' or 'possible', from the place's lifetime
 -- Order: place_id.
 --
@@ -40,9 +41,15 @@
 --      order of rows.
 --   In the year of a rename or a move both rows overlap the year; when both are
 --   certain the newer one is shown, and the place still gives one row.
---   Names: primary names only, as in place_current; aliases are never shown.
+--   Names: aliases are considered as well, but is_primary is the first sort key,
+--   so any primary name of the year wins over every alias. An alias is shown
+--   only when no primary name overlaps the year but an alias does. This happens
+--   after a merge: a source's primary name that conflicts with the target's is
+--   kept as an alias, and for the source's years that alias is the name the
+--   place had, while the target's current name may only start later.
 --   When no row of a kind overlaps the year (the history is sparser than the
---   lifetime), the place's current value from place_current is used instead.
+--   lifetime), the place's current value from place_current is used instead
+--   (for the name, the current primary name).
 --   name and place_type_id are NOT NULL in their tables, so a NULL from the
 --   subquery means "no row" and coalesce picks the current value. For the
 --   address all four columns are taken from the year's row when one was found
@@ -51,13 +58,26 @@
 --
 -- Left out
 --   A place with no address row at all has no coordinates and cannot be drawn;
---   the outer WHERE drops it. A place with no primary name has name NULL, and one
---   with no type has place_type_id and place_type NULL (it is excluded only when
---   :place_type_id is given).
+--   the outer WHERE drops it. A place with no name overlapping the year and no
+--   primary name at all has name NULL, and one with no type has place_type_id
+--   and place_type NULL (it is excluded only when :place_type_id is given).
 --
 -- Type filter
---   Applied to the type valid in :year, not to the current type: a cinema that
---   became a shopping arcade appears under cinemas in its cinema years.
+--   A place passes when one of its type rows has type :place_type_id and a
+--   possible_period overlapping the year span. The current type is never used
+--   for filtering: a cinema that became a shopping arcade appears under cinemas
+--   in its cinema years and under arcades in its arcade years, and in a year
+--   for which no type row exists (when the map shows the current type) it
+--   appears under no type filter at all.
+--   In the year of the change both type rows overlap the span, and the place
+--   passes the filter for either type. To show the type it was filtered on, the
+--   type LATERAL puts "is the filtered type" first in its ORDER BY:
+--     (pta.place_type_id IS NOT DISTINCT FROM :place_type_id) DESC
+--   The filter then only has to test the type of the chosen row (year_type_id,
+--   NULL when no type row overlaps the year). Without :place_type_id that key
+--   is false for every row (place_type_id is NOT NULL, and nothing is "not
+--   distinct from" NULL except NULL), so it does not change the order and the
+--   unfiltered map shows the usual type of the year.
 --
 -- Index
 --   The year test p.possible_period && span can be answered by the
@@ -96,6 +116,7 @@ place_in_year AS (
            END                                       AS certainty,
            coalesce(yn.name, pc.name)                AS name,
            coalesce(yt.place_type_id, pc.place_type_id) AS place_type_id,
+           yt.place_type_id                          AS year_type_id,
            CASE WHEN ya.place_address_id IS NOT NULL THEN ya.address_text
                 ELSE pc.address_text END             AS address_text,
            CASE WHEN ya.place_address_id IS NOT NULL THEN ya.neighbourhood_id
@@ -111,9 +132,9 @@ place_in_year AS (
         SELECT pn.name
         FROM place_name pn
         WHERE pn.place_id = p.place_id
-          AND pn.is_primary
           AND pn.possible_period && y.span
-        ORDER BY (pn.certain_period && y.span) DESC,
+        ORDER BY pn.is_primary DESC,
+                 (pn.certain_period && y.span) DESC,
                  pn.is_ongoing DESC,
                  upper_inf(pn.possible_period) DESC,
                  upper(pn.possible_period) DESC NULLS LAST,
@@ -140,7 +161,8 @@ place_in_year AS (
         FROM place_type_assignment pta
         WHERE pta.place_id = p.place_id
           AND pta.possible_period && y.span
-        ORDER BY (pta.certain_period && y.span) DESC,
+        ORDER BY (pta.place_type_id IS NOT DISTINCT FROM :place_type_id::bigint) DESC,
+                 (pta.certain_period && y.span) DESC,
                  pta.is_ongoing DESC,
                  upper_inf(pta.possible_period) DESC,
                  upper(pta.possible_period) DESC NULLS LAST,
@@ -166,5 +188,5 @@ FROM place_in_year piy
 LEFT JOIN neighbourhood nb ON nb.neighbourhood_id = piy.neighbourhood_id
 LEFT JOIN place_type pt    ON pt.place_type_id = piy.place_type_id
 WHERE piy.latitude IS NOT NULL
-  AND (:place_type_id::bigint IS NULL OR piy.place_type_id = :place_type_id::bigint)
+  AND (:place_type_id::bigint IS NULL OR piy.year_type_id = :place_type_id::bigint)
 ORDER BY piy.place_id;

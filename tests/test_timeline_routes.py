@@ -107,7 +107,7 @@ def test_unknown_id_is_not_found(client):
     assert client.get("/places/2147483000").status_code == 404
 
 
-def test_merged_place_redirects_to_its_target(client, conn):
+def test_merged_place_redirects_to_its_target(client, conn, login):
     curator = make_user(conn, "curator")
     source_name, target_name = unique("Source"), unique("Target")
     source = approved_place(conn, curator, source_name)
@@ -118,6 +118,7 @@ def test_merged_place_redirects_to_its_target(client, conn):
     assert redirect.status_code == 302
     assert redirect.headers["Location"].endswith(f"/places/{target}?from={source}")
 
+    login(curator)
     page = client.get(f"/places/{target}?from={source}")
     text = page.get_data(as_text=True)
     assert f"Place #{source} was merged into this record" in text
@@ -125,6 +126,39 @@ def test_merged_place_redirects_to_its_target(client, conn):
     assert source_name in text
     assert "Same cinema" in text
     assert f"/merges/{merge_id}" in text
+
+
+def test_merge_details_on_the_place_page_are_for_curators_and_admins(client, conn, login):
+    curator_name = unique("curator")
+    curator = make_user(conn, "curator", username=curator_name)
+    admin = make_user(conn, "admin")
+    contributor = make_user(conn, "contributor")
+    source_name = unique("Source")
+    source = approved_place(conn, curator, source_name)
+    target = approved_place(conn, curator)
+    merge_id = merge_places(conn, source, target, curator, note="Entered twice by mistake")
+
+    def merged_section() -> tuple[str, str]:
+        """The whole page and the part from the merged-records heading on."""
+        text = client.get(f"/places/{target}").get_data(as_text=True)
+        return text, text[text.index("Records merged into this place"):]
+
+    for viewer in (None, contributor):
+        if viewer is not None:
+            login(viewer)
+        text, section = merged_section()
+        assert source_name in section
+        assert f"#{source}" in section
+        assert "Entered twice by mistake" not in text
+        assert curator_name not in text
+        assert "/merges/" not in text
+
+    for viewer in (curator, admin):
+        login(viewer)
+        _, section = merged_section()
+        assert "Entered twice by mistake" in section
+        assert curator_name in section
+        assert f'href="/merges/{merge_id}"' in section
 
 
 def test_merge_notice_ignores_an_unrelated_from_value(client, conn):

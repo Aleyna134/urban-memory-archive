@@ -12,7 +12,7 @@ import pytest
 
 from app import db
 from tests.helpers import (add_name, make_neighbourhood, make_place, make_place_type,
-                           make_submission, make_user, merge_places, rejected,
+                           make_submission, make_user, merge_places, rejected, review_place,
                            review_submission, unique)
 
 
@@ -49,8 +49,14 @@ def link_place(conn, submission_id, place_id) -> int:
                       submission_id=submission_id, place_id=place_id)
 
 
-def stored(conn, submission_id) -> dict | None:
-    return db.fetch_one("submissions/get_submission", conn=conn, submission_id=submission_id)
+def stored(conn, submission_id, viewer_id=None) -> dict | None:
+    return db.fetch_one("submissions/get_submission", conn=conn, submission_id=submission_id,
+                        viewer_id=viewer_id)
+
+
+def places_by_ids(conn, place_ids, viewer_id) -> list[dict]:
+    return db.fetch_all("submissions/list_places_by_ids", conn=conn, place_ids=place_ids,
+                        viewer_id=viewer_id)
 
 
 # --- insert_submission ------------------------------------------------------------
@@ -255,14 +261,56 @@ def test_get_submission_of_unknown_id_returns_nothing(conn):
     assert stored(conn, -1) is None
 
 
+def test_get_submission_lists_a_pending_place_only_to_its_creator_and_curators(conn, world):
+    creator = make_user(conn)
+    other = make_user(conn)
+    pending = make_place(conn, unique("Pending place"), world["neighbourhood"],
+                         world["place_type"], created_by=creator)
+    submission_id = make_submission(conn, world["contributor"],
+                                    place_ids=[world["place_a"], pending],
+                                    reviewer_id=world["curator"])
+
+    def linked(viewer_id):
+        return {p["place_id"] for p in stored(conn, submission_id, viewer_id)["places"]}
+
+    assert stored(conn, submission_id)["status"] == "approved"
+    assert linked(None) == {world["place_a"]}
+    assert linked(other) == {world["place_a"]}
+    assert linked(creator) == {world["place_a"], pending}
+    assert linked(world["curator"]) == {world["place_a"], pending}
+
+
+def test_get_submission_lists_a_rejected_place_only_to_its_creator_and_curators(conn, world):
+    creator = make_user(conn)
+    rejected_place = make_place(conn, unique("Rejected place"), world["neighbourhood"],
+                                world["place_type"], created_by=creator)
+    submission_id = make_submission(conn, world["contributor"], place_ids=[rejected_place],
+                                    reviewer_id=world["curator"])
+    review_place(conn, rejected_place, world["curator"], decision="rejected")
+
+    assert stored(conn, submission_id)["places"] == []
+    assert [p["review_status"] for p in stored(conn, submission_id, creator)["places"]]         == ["rejected"]
+    assert len(stored(conn, submission_id, world["curator"])["places"]) == 1
+
+
+def test_get_submission_hides_pending_places_from_an_inactive_curator(conn, world):
+    former = make_user(conn, "curator", is_active=False)
+    pending = make_place(conn, unique("Pending place"), world["neighbourhood"],
+                         world["place_type"])
+    submission_id = make_submission(conn, world["contributor"], place_ids=[pending],
+                                    reviewer_id=world["curator"])
+
+    assert stored(conn, submission_id, former)["places"] == []
+
+
 # --- list_places_by_ids -----------------------------------------------------------
 
 def test_list_places_by_ids_returns_active_places_only(conn, world):
     pending = make_place(conn, unique("Pending place"), world["neighbourhood"], world["place_type"])
     merge_places(conn, world["place_b"], world["place_a"], world["curator"])
 
-    rows = db.fetch_all("submissions/list_places_by_ids", conn=conn,
-                        place_ids=[world["place_a"], world["place_b"], pending, -1])
+    rows = places_by_ids(conn, [world["place_a"], world["place_b"], pending, -1],
+                         world["curator"])
 
     by_id = {r["place_id"]: r for r in rows}
     assert set(by_id) == {world["place_a"], pending}
@@ -272,8 +320,30 @@ def test_list_places_by_ids_returns_active_places_only(conn, world):
     assert by_id[pending]["review_status"] == "pending"
 
 
-def test_list_places_by_ids_with_no_ids_returns_nothing(conn):
-    assert db.fetch_all("submissions/list_places_by_ids", conn=conn, place_ids=[]) == []
+def test_list_places_by_ids_shows_a_contributor_their_own_pending_place_only(conn, world):
+    own = make_place(conn, unique("Own pending"), world["neighbourhood"], world["place_type"],
+                     created_by=world["contributor"])
+    others = make_place(conn, unique("Other pending"), world["neighbourhood"],
+                        world["place_type"], created_by=make_user(conn))
+    ids = [world["place_a"], own, others]
+
+    assert {r["place_id"] for r in places_by_ids(conn, ids, world["contributor"])}         == {world["place_a"], own}
+    assert {r["place_id"] for r in places_by_ids(conn, ids, None)} == {world["place_a"]}
+    assert {r["place_id"] for r in places_by_ids(conn, ids, world["curator"])} == set(ids)
+
+
+def test_list_places_by_ids_never_returns_a_rejected_place(conn, world):
+    admin = make_user(conn, "admin")
+    rejected_place = make_place(conn, unique("Rejected place"), world["neighbourhood"],
+                                world["place_type"], created_by=world["contributor"])
+    review_place(conn, rejected_place, world["curator"], decision="rejected")
+
+    for viewer in (None, world["contributor"], world["curator"], admin):
+        assert places_by_ids(conn, [rejected_place], viewer) == []
+
+
+def test_list_places_by_ids_with_no_ids_returns_nothing(conn, world):
+    assert places_by_ids(conn, [], world["curator"]) == []
 
 
 # --- list_for_place ---------------------------------------------------------------

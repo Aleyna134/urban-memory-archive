@@ -20,11 +20,13 @@
 --   places               json array of {place_id, name, review_status}, ordered
 --                        by name; '[]' when the submission has no links
 --
--- Curator screen: a submission may be linked to any active place, approved or
--- still pending, so review_status is returned for each link. A curator can see
--- that approving the memory would attach it to a place that is itself not yet
--- public. Links never point at a merged place: merge_places re-points them and
--- a trigger refuses new ones.
+-- Curator screen: every linked place is listed, whatever its review status.
+-- A linked place may be approved, still pending, or rejected (a place can be
+-- rejected after a memory was linked to it), so review_status ('approved',
+-- 'pending' or 'rejected') is returned for each link. A curator can see that
+-- approving the memory would attach it to a place that is not public. Links
+-- never point at a merged place: merge_places re-points them and a trigger
+-- refuses new ones.
 --
 -- places is a correlated subquery that aggregates the links of each
 -- submission into one json value, so the result keeps one row per submission.

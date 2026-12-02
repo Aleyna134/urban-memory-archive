@@ -239,5 +239,100 @@ def test_merge_outcome_reports_what_happened_to_each_row(conn, world):
     assert outcome["type", moved_type]["is_primary"] is None
 
 
+def test_merge_outcome_demotes_an_undated_primary_name_when_the_target_has_one(conn, world):
+    target = make_bare_place(conn)
+    add_name(conn, target, "Hamamönü Kahvesi", exact=("1990-01-01", None))
+    source = make_bare_place(conn)
+    undated = add_name(conn, source, "Hamamonu Kahvesi")
+    uncertain = add_name(conn, source, "Eski Kahve", start=("1950-01-01", "1960-01-01"),
+                         end=("1955-01-01", "1965-01-01"))
+
+    merge_id = merge(conn, source, target, world["curator"])
+    outcome = {r["row_id"]: r["outcome"]
+               for r in db.fetch_all("merge/list_merge_outcome", conn=conn, merge_id=merge_id)}
+
+    # the period is unknown: no certain period, demoted although nothing overlaps
+    assert outcome[undated] == "demoted to alias"
+    # its latest start (1960) is after its earliest end (1955), so it has no
+    # certain period either: demoted as well
+    assert outcome[uncertain] == "demoted to alias"
+
+
+def chain(conn, world, a_rows, b_rows, c_rows):
+    """Three pending places A, B and C built by the given callbacks; A is merged
+    into B and B into C. Returns the two merge ids and the ids the callbacks made."""
+    a, b, c = make_bare_place(conn), make_bare_place(conn), make_bare_place(conn)
+    made = {**a_rows(a), **b_rows(b), **c_rows(c)}
+    first = merge(conn, a, b, world["curator"])
+    second = merge(conn, b, c, world["curator"])
+    return first, second, made, (a, b, c)
+
+
+def outcome_of(conn, merge_id) -> dict:
+    return {(r["kind"], r["row_id"]): r
+            for r in db.fetch_all("merge/list_merge_outcome", conn=conn, merge_id=merge_id)}
+
+
+def test_merge_outcome_is_not_changed_by_a_later_merge_that_drops_the_row(conn, world):
+    # A's alias moves to B; C has the identical alias, so B into C drops it.
+    first, second, made, _ = chain(
+        conn, world,
+        lambda a: {"alias": add_name(conn, a, "Kuğulu Çay Bahçesi", is_primary=False)},
+        lambda b: {},
+        lambda c: {"twin": add_name(conn, c, "Kuğulu Çay Bahçesi", is_primary=False)},
+    )
+
+    by_first = outcome_of(conn, first)["name", made["alias"]]
+    by_second = outcome_of(conn, second)["name", made["alias"]]
+
+    assert by_first["outcome"] == "moved"
+    assert by_first["current_place_id"] is None
+    assert by_second["outcome"] == "dropped"
+
+
+def test_merge_outcome_does_not_take_a_later_demotion(conn, world):
+    # A's primary name does not conflict with B's and moves as a primary name.
+    # C's primary name conflicts with both, so B into C demotes them.
+    first, second, made, (_, _, c) = chain(
+        conn, world,
+        lambda a: {"a_name": add_name(conn, a, "Yeni Sinema", exact=("1950-01-01", "1960-01-01"))},
+        lambda b: {"b_name": add_name(conn, b, "Yeni Sinemasi", exact=("1970-01-01", None))},
+        lambda c: {"c_name": add_name(conn, c, "Yeni Sinema Salonu", exact=("1955-01-01", None))},
+    )
+
+    by_first = outcome_of(conn, first)
+    by_second = outcome_of(conn, second)
+
+    assert by_first["name", made["a_name"]]["outcome"] == "moved"
+    assert by_first["name", made["a_name"]]["current_place_id"] == c
+    assert by_second["name", made["a_name"]]["outcome"] == "demoted to alias"
+    assert by_second["name", made["b_name"]]["outcome"] == "demoted to alias"
+    assert ("name", made["b_name"]) not in by_first
+
+
+def test_merge_outcome_does_not_take_a_later_trim(conn, world):
+    nb, restaurant = world["neighbourhood"], world["place_type"]
+    first, second, made, (_, _, c) = chain(
+        conn, world,
+        lambda a: {"address": add_address(conn, a, nb, 39.93, 32.85,
+                                          exact=("1950-01-01", "1980-01-01")),
+                   "type": add_type(conn, a, restaurant, exact=("1950-01-01", "1980-01-01"))},
+        lambda b: {},
+        lambda c: {"c_address": add_address(conn, c, nb, 39.94, 32.86, exact=("1970-01-01", None)),
+                   "c_type": add_type(conn, c, restaurant, exact=("1970-01-01", None))},
+    )
+
+    by_first = outcome_of(conn, first)
+    by_second = outcome_of(conn, second)
+
+    for kind in ("address", "type"):
+        moved = by_first[kind, made[kind]]
+        assert (moved["outcome"], moved["kept_period"]) == ("moved", None)
+        assert moved["current_place_id"] == c
+        trimmed = by_second[kind, made[kind]]
+        assert trimmed["outcome"] == "trimmed"
+        assert trimmed["kept_period"] == daterange("1950-01-01", "1970-01-01")
+
+
 def test_merge_outcome_of_an_unknown_merge_is_empty(conn):
     assert db.fetch_all("merge/list_merge_outcome", conn=conn, merge_id=-1) == []

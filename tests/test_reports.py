@@ -5,8 +5,9 @@ seed data cannot change the counts; the test transaction is rolled back
 afterwards. The global reports (most remembered, no verified source) are
 checked on the test's own places within the full result.
 
-Years for the trend are derived from the database's current year, so the data
-stays inside the 20-year window whenever the tests run.
+Years for the trend are derived from the database's current year in
+Europe/Istanbul, with the same expression the query uses, so the data stays
+inside the 20-year window whenever the tests run.
 """
 from __future__ import annotations
 
@@ -26,7 +27,9 @@ def day(year, month=1, d=1) -> str:
 
 @pytest.fixture
 def this_year(conn) -> int:
-    return conn.execute("SELECT extract(year FROM current_date)::int AS year").fetchone()["year"]
+    return conn.execute(
+        "SELECT extract(year FROM now() AT TIME ZONE 'Europe/Istanbul')::int AS year"
+    ).fetchone()["year"]
 
 
 @pytest.fixture

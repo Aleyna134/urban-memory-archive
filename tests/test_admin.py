@@ -103,16 +103,59 @@ def test_list_partitions_counts_agree_with_the_log(conn):
     assert sum(r["row_count"] for r in attached) == total
 
 
+def next_partition_year(conn) -> int | None:
+    return db.fetch_one("admin/next_partition_year", conn=conn)["next_year"]
+
+
+def first_free_year(conn, start: int) -> int:
+    """The first year from start up to 2100 with neither a partition nor an archive."""
+    taken = partitions(conn)
+    return next(y for y in range(start, 2101) if y not in taken)
+
+
+def test_next_partition_year_is_the_first_free_year_from_the_current_one(conn):
+    assert next_partition_year(conn) == first_free_year(conn, current_year())
+
+
 def test_next_partition_year_is_created_empty(conn):
     admin = make_user(conn, role="admin")
-    before = partitions(conn)
-    next_year = db.fetch_one("admin/next_partition_year", conn=conn)["next_year"]
-    assert next_year == max(before) + 1
+    next_year = next_partition_year(conn)
 
     assert create_partition(conn, next_year, admin)["table_name"] == f"moderation_log_{next_year}"
     row = partitions(conn)[next_year]
     assert (row["state"], row["row_count"]) == ("attached", 0)
-    assert db.fetch_one("admin/next_partition_year", conn=conn)["next_year"] == next_year + 1
+    assert next_partition_year(conn) == first_free_year(conn, next_year + 1)
+
+
+def test_next_partition_year_fills_a_gap_before_later_years(conn):
+    admin = make_user(conn, role="admin")
+    gap = next_partition_year(conn)
+    later = first_free_year(conn, gap + 2)
+    create_partition(conn, later, admin)
+
+    assert next_partition_year(conn) == gap
+
+
+def test_next_partition_year_skips_an_archived_year(conn):
+    # Only past years can be detached, so an archive row for a free year from
+    # the current one on is written directly; next_partition_year only reads
+    # moderation_log_partition and never opens the archive table itself.
+    year = next_partition_year(conn)
+    expected = first_free_year(conn, year + 1)
+    conn.execute("INSERT INTO moderation_log_archive (log_year, table_name) VALUES (%s, %s)",
+                 (year, f"moderation_log_archive_{year}"))
+
+    assert next_partition_year(conn) == expected
+
+
+def test_next_partition_year_is_null_when_no_year_is_free(conn):
+    admin = make_user(conn, role="admin")
+    taken = partitions(conn)
+    for year in range(current_year(), 2101):
+        if year not in taken:
+            create_partition(conn, year, admin)
+
+    assert next_partition_year(conn) is None
 
 
 def test_creating_an_existing_partition_is_refused(conn):

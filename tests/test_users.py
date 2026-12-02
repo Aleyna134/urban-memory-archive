@@ -118,17 +118,12 @@ def test_get_user_by_login_unknown_login_returns_nothing(conn):
     assert db.fetch_one("users/get_user_by_login", conn=conn, login=unique("nobody")) is None
 
 
-def test_get_user_by_login_prefers_the_username_match(conn):
-    # One user's username is spelled like another user's email address.
+def test_a_username_cannot_look_like_an_email_address(conn):
+    # Otherwise it could equal another user's email and take over their login.
     email = f"{unique('shared')}@example.org"
-    by_email_user = db.fetch_one("users/create_user", conn=conn, username=unique("owner"),
-                                 email=email, password_hash="hash")["user_id"]
-    by_name_user = db.fetch_one("users/create_user", conn=conn, username=email,
-                                email=f"other_{email}", password_hash="hash")["user_id"]
-
-    row = db.fetch_one("users/get_user_by_login", conn=conn, login=email)
-
-    assert row["user_id"] == by_name_user != by_email_user
+    with rejected(conn, pg.CheckViolation):
+        db.fetch_one("users/create_user", conn=conn, username=email,
+                     email=f"other_{email}", password_hash="hash")
 
 
 # --- admin list ----------------------------------------------------------------

@@ -11,6 +11,12 @@ from ..errors import describe
 
 bp = Blueprint("collections", __name__)
 
+NOT_ALLOWED = "Only an active curator or admin can change collections. Nothing was saved."
+
+
+class _NotAllowed(Exception):
+    """The database wrote nothing because the acting user may not change collections."""
+
 
 def _is_staff() -> bool:
     return g.user is not None and g.user["role"] in ("curator", "admin")
@@ -71,10 +77,13 @@ def manage_collections():
         except psycopg.Error as error:
             flash(describe(error), "error")
         else:
-            flash("The collection was created. Add places to it and publish it when it is ready.",
-                  "success")
-            return redirect(url_for("collections.edit_collection",
-                                    collection_id=created["collection_id"]))
+            if created is None:
+                flash(NOT_ALLOWED, "error")
+            else:
+                flash("The collection was created. Add places to it and publish it when it is "
+                      "ready.", "success")
+                return redirect(url_for("collections.edit_collection",
+                                        collection_id=created["collection_id"]))
     return render_template("collections/manage.html",
                            collections=db.fetch_all("collections/list_all"), form=form)
 
@@ -104,7 +113,8 @@ def _edit_page(collection_id: int, error: str | None = None):
         places=db.fetch_all("collections/list_collection_places",
                             collection_id=collection_id, public_only=False),
         chosen_places=db.fetch_all("submissions/list_places_by_ids",
-                                   place_ids=_place_ids(request.form)),
+                                   place_ids=_place_ids(request.form),
+                                   viewer_id=g.user["user_id"]),
     )
     return page, (400 if error else 200)
 
@@ -135,9 +145,16 @@ def add_places(collection_id: int):
     try:
         with db.transaction() as conn:
             for place_id in place_ids:
-                db.execute("collections/add_place", conn=conn, collection_id=collection_id,
-                           place_id=place_id, note=request.form.get("note", ""),
-                           added_by=g.user["user_id"])
+                added = db.execute("collections/add_place", conn=conn,
+                                   collection_id=collection_id, place_id=place_id,
+                                   note=request.form.get("note", ""),
+                                   added_by=g.user["user_id"])
+                if added == 0:
+                    # Leaving the block with an exception rolls back every place
+                    # added before this one.
+                    raise _NotAllowed
+    except _NotAllowed:
+        return _edit_page(collection_id, NOT_ALLOWED)
     except psycopg.Error as error:
         return _edit_page(collection_id, describe(error))
     flash("The place was added." if len(place_ids) == 1 else "The places were added.", "success")

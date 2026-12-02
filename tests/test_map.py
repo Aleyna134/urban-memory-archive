@@ -150,15 +150,57 @@ def test_certain_row_wins_over_a_newer_row_that_only_possibly_held(
     assert on_map(conn, 1982)[place_id]["latitude"] == 39.95
 
 
-def test_aliases_are_never_shown_as_the_name(conn, curator, neighbourhood, cinema):
-    place_id = make_bare_place(conn, exact=("1950-01-01", "2010-01-01"))
-    add_name(conn, place_id, "Primary name", exact=("1950-01-01", "2010-01-01"))
-    add_name(conn, place_id, "Nickname", is_primary=False, exact=("1970-01-01", "2010-01-01"))
-    add_address(conn, place_id, neighbourhood, exact=("1950-01-01", "2010-01-01"))
-    add_type(conn, place_id, cinema, exact=("1950-01-01", "2010-01-01"))
+def test_a_primary_name_of_the_year_wins_over_an_alias(conn, curator, neighbourhood, cinema):
+    place_id = make_bare_place(conn, exact=("1950-01-01", None))
+    add_name(conn, place_id, "Nickname", is_primary=False, exact=("1950-01-01", None))
+    # given sometime between 1960 and 1975 and still in use
+    add_name(conn, place_id, "Primary name", start=("1960-01-01", "1975-01-01"), ongoing=True)
+    add_address(conn, place_id, neighbourhood, exact=("1950-01-01", None))
+    add_type(conn, place_id, cinema, exact=("1950-01-01", None))
     review_place(conn, place_id, curator)
 
-    assert on_map(conn, 1980)[place_id]["name"] == "Primary name"
+    # 1955: no primary name yet, the alias is the name of the year
+    assert on_map(conn, 1955)[place_id]["name"] == "Nickname"
+    # 1965: the primary name only possibly held, but it still wins over the alias
+    assert on_map(conn, 1965)[place_id]["name"] == "Primary name"
+    assert on_map(conn, 1990)[place_id]["name"] == "Primary name"
+
+
+def test_an_alias_of_the_year_is_shown_when_no_primary_name_covers_it(
+        conn, curator, neighbourhood, cinema):
+    place_id = make_bare_place(conn, exact=("1950-01-01", None))
+    add_name(conn, place_id, "Today's name", exact=("1990-01-01", None))
+    add_name(conn, place_id, "Name of the fifties", is_primary=False,
+             exact=("1950-01-01", "1990-01-01"))
+    add_address(conn, place_id, neighbourhood, exact=("1950-01-01", None))
+    add_type(conn, place_id, cinema, exact=("1950-01-01", None))
+    review_place(conn, place_id, curator)
+
+    assert on_map(conn, 1960)[place_id]["name"] == "Name of the fifties"
+    assert on_map(conn, 1995)[place_id]["name"] == "Today's name"
+
+
+def test_after_a_merge_the_demoted_name_of_the_source_is_shown_for_its_years(
+        conn, curator, neighbourhood, cinema):
+    # The target existed from 1950, but its name is known only from 1965. The
+    # source's name conflicts with it from 1965 and is demoted to an alias;
+    # before 1965 the source's name is the only one the place had.
+    target = make_bare_place(conn, exact=("1950-01-01", None))
+    add_name(conn, target, "Target name", exact=("1965-01-01", None))
+    add_address(conn, target, neighbourhood, exact=("1950-01-01", None))
+    add_type(conn, target, cinema, exact=("1950-01-01", None))
+    review_place(conn, target, curator)
+    source = make_place(conn, "Source name", neighbourhood, cinema,
+                        exact=("1950-01-01", "1980-01-01"))
+    merge_places(conn, source, target, curator)
+    demoted = conn.execute(
+        "SELECT is_primary FROM place_name WHERE place_id = %s AND name = 'Source name'",
+        (target,),
+    ).fetchone()
+
+    assert demoted["is_primary"] is False
+    assert on_map(conn, 1955)[target]["name"] == "Source name"
+    assert on_map(conn, 1970)[target]["name"] == "Target name"
 
 
 def test_falls_back_to_the_current_values_when_no_history_row_overlaps_the_year(
@@ -281,6 +323,41 @@ def test_type_filter_uses_the_type_of_the_year(conn, curator, neighbourhood, cin
     assert on_map(conn, 2010)[place_id]["place_type"] == "Shopping arcade"
     assert place_id not in on_map(conn, 2010, place_type_id=cinema)
     assert place_id in on_map(conn, 2010, place_type_id=arcade)
+
+
+def test_type_filter_in_the_year_of_a_type_change_finds_both_types(
+        conn, curator, neighbourhood, cinema):
+    arcade = make_place_type(conn, name="Shopping arcade")
+    place_id = make_bare_place(conn, exact=("1950-01-01", None))
+    add_name(conn, place_id, unique("Cinema then arcade"), exact=("1950-01-01", None))
+    add_address(conn, place_id, neighbourhood, exact=("1950-01-01", None))
+    add_type(conn, place_id, cinema, exact=("1950-01-01", "2010-06-01"))
+    add_type(conn, place_id, arcade, exact=("2010-06-01", None))
+    review_place(conn, place_id, curator)
+
+    unfiltered = on_map(conn, 2010)[place_id]
+    as_cinema = on_map(conn, 2010, place_type_id=cinema)[place_id]
+    as_arcade = on_map(conn, 2010, place_type_id=arcade)[place_id]
+
+    assert (unfiltered["place_type_id"], unfiltered["place_type"]) == (arcade, "Shopping arcade")
+    assert (as_cinema["place_type_id"], as_cinema["place_type"]) == (cinema, "Cinema")
+    assert (as_arcade["place_type_id"], as_arcade["place_type"]) == (arcade, "Shopping arcade")
+
+
+def test_type_filter_ignores_the_current_type_in_a_year_without_type_rows(
+        conn, curator, neighbourhood, cinema):
+    arcade = make_place_type(conn, name="Shopping arcade")
+    # the lifetime starts in 1950, but the types are only known from 2000
+    place_id = make_bare_place(conn, exact=("1950-01-01", None))
+    add_name(conn, place_id, unique("Sparse history"), exact=("1950-01-01", None))
+    add_address(conn, place_id, neighbourhood, exact=("1950-01-01", None))
+    add_type(conn, place_id, cinema, exact=("2000-01-01", "2010-01-01"))
+    add_type(conn, place_id, arcade, exact=("2010-01-01", None))
+    review_place(conn, place_id, curator)
+
+    assert on_map(conn, 1960)[place_id]["place_type_id"] == arcade
+    assert place_id not in on_map(conn, 1960, place_type_id=arcade)
+    assert place_id not in on_map(conn, 1960, place_type_id=cinema)
 
 
 # --- year range ---------------------------------------------------------------

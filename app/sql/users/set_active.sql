@@ -20,8 +20,9 @@
 --
 -- A deactivated user keeps their rows and their role; they can no longer log
 -- in, and an open session ends at the next request (users/get_user_by_id
--- returns is_active = false). Activation is not written to moderation_log: the
--- log has no action for it.
+-- returns is_active = false). Neither activation nor deactivation is written to
+-- moderation_log: this statement inserts no log row, no trigger on app_user
+-- writes one, and the log's action list has no entry for either change.
 --
 -- Concurrency: the same pattern as users/change_role. "locked" locks every
 -- active admin plus the target user with FOR UPDATE in user_id order, and the

@@ -140,20 +140,29 @@
 </section>
 
 {% if merged_sources %}
+{# Who merged, the note and the merge record belong to the curators' merge history. #}
+{% set sees_merge_records = current_user and current_user.role in ('curator', 'admin') %}
 <section class="panel">
   <h2>Records merged into this place</h2>
   <div class="table-wrap">
   <table>
-    <thead><tr><th>Name</th><th>Former id</th><th>Merged</th><th>By</th><th>Note</th><th></th></tr></thead>
+    <thead>
+      <tr>
+        <th>Name</th><th>Former id</th><th>Merged</th>
+        {% if sees_merge_records %}<th>By</th><th>Note</th><th></th>{% endif %}
+      </tr>
+    </thead>
     <tbody>
       {% for source in merged_sources %}
       <tr>
         <td>{{ source.source_name or "unnamed" }}</td>
         <td class="num">#{{ source.source_place_id }}</td>
         <td>{{ source.merged_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        {% if sees_merge_records %}
         <td>{{ source.merged_by_username }}</td>
         <td>{{ source.note or "" }}</td>
         <td><a href="/merges/{{ source.merge_id }}">Merge record</a></td>
+        {% endif %}
       </tr>
       {% endfor %}
     </tbody>

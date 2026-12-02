@@ -18,7 +18,8 @@ ROLES = ("contributor", "curator", "admin")
 
 def _safe_next(target: str | None) -> str:
     """Only follow a `next` address that stays on this site."""
-    if target and target.startswith("/") and not urlsplit(target).netloc:
+    if (target and target.startswith("/") and not target.startswith("//")
+            and "\\" not in target and not urlsplit(target).netloc):
         return target
     return url_for("home.index")
 
