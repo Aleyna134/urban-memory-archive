@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "admin/_log_table.html" import log_table %}
+{% block title %}Archived log {{ year }}{% endblock %}
+{% block content %}
+<h1>Archived moderation log {{ year }}</h1>
+<p class="lead">This year was detached from the live log. Its entries are read from the archive table, oldest first.</p>
+{{ log_table(entries) }}
+<p class="hint">At most the first {{ row_limit }} entries are shown.</p>
+<p><a href="{{ url_for('admin.partitions') }}">Back to the partitions</a></p>
+{% endblock %}

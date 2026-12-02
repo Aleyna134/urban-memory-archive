@@ -1,0 +1,22 @@
+{% macro log_table(entries) %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Note</th></tr>
+  </thead>
+  <tbody>
+    {% for entry in entries %}
+    <tr>
+      <td>{{ entry.logged_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>{{ entry.actor_username or "" }}</td>
+      <td>{{ entry.action }}</td>
+      <td>{{ entry.target_kind }}{% if entry.target_id is not none %} #{{ entry.target_id }}{% endif %}</td>
+      <td>{{ entry.note or "" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">No log entries.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}

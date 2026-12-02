@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Indexes{% endblock %}
+{% block content %}
+<h1>Indexes</h1>
+<p class="lead">These indexes can be created and dropped here. Each one has a query plan that shows
+  whether the index can serve the query it was made for.</p>
+<p class="hint">The demo tables are only a few pages long, so the planner prefers a sequential scan either way.
+  The second plan, with sequential scans discouraged, shows whether the index can serve the query: it names
+  the index when the index exists and stays a sequential scan when it does not.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Index</th><th>Table</th><th>Purpose</th><th>State</th><th>Size</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for index in indexes %}
+    <tr>
+      <td>{{ index.index_name }}</td>
+      <td>{{ index.table_name }}</td>
+      <td>{{ index.description }}</td>
+      <td><span class="badge {{ 'badge-active' if index.is_created else 'badge-inactive' }}">{{ "created" if index.is_created else "not created" }}</span></td>
+      <td>{{ index.index_size or "" }}</td>
+      <td>
+        <form class="inline" method="post"
+              action="{{ url_for('admin.change_index', index_code=index.index_code, action='drop' if index.is_created else 'create') }}">
+          {% if index.is_created %}<button class="small danger">Drop</button>{% else %}<button class="small">Create</button>{% endif %}
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% for index in indexes if index.plans %}
+<section class="panel">
+  <h2>Query plan: {{ index.index_name }}</h2>
+  <h3>As the planner chooses it</h3>
+  <pre class="plan">{{ index.plans.chosen }}</pre>
+  <h3>With sequential scans discouraged</h3>
+  <pre class="plan">{{ index.plans.discouraged }}</pre>
+</section>
+{% endfor %}
+{% endblock %}
