@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% set title = place.current_name or "Place " ~ place.place_id %}
+{% block title %}{{ title }}{% endblock %}
+{% block head %}
+  {% if markers %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endif %}
+{% endblock %}
+{% block content %}
+{% if arrived_from %}
+<p class="notice">Place #{{ arrived_from }} was merged into this record.</p>
+{% endif %}
+
+<h1>
+  {{ title }}
+  {% if place.review_status != "approved" %}
+    <span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>
+  {% endif %}
+</h1>
+{% if place.review_status == "pending" %}
+<p class="notice">This place awaits review by a curator and is not yet public.</p>
+{% elif place.review_status == "rejected" %}
+<p class="notice">This place was rejected by a curator and is not public.</p>
+{% endif %}
+
+<section class="panel">
+  <dl class="place-meta">
+    <dt>Type</dt><dd>{{ place.current_type_name or "unknown" }}</dd>
+    <dt>Address</dt>
+    <dd>
+      {% if place.current_address_text or place.current_neighbourhood_name %}
+        {{ [place.current_address_text, place.current_neighbourhood_name, place.current_district] | select | join(", ") }}
+      {% else %}unknown{% endif %}
+    </dd>
+    <dt>Lifetime</dt><dd>{{ place | period }}</dd>
+    <dt>Review</dt><dd><span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span></dd>
+  </dl>
+  {% if place.description %}<p class="memory-text">{{ place.description }}</p>{% endif %}
+  <div class="actions">
+    {% if may_edit %}<a class="button secondary" href="/places/{{ place.place_id }}/edit">Edit</a>{% endif %}
+    {% if current_user %}<a class="button" href="/submissions/new?place_id={{ place.place_id }}">Submit a memory or source</a>{% endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Timeline</h2>
+  {% if chart %}
+  <div class="timeline-chart" role="img" aria-label="Chart of the periods in the list below">
+    <div class="timeline-axis">
+      {% for tick in chart.ticks %}<span style="left: {{ '%.2f'|format(tick.left) }}%">{{ tick.year }}</span>{% endfor %}
+    </div>
+    {% for event in events %}
+    <div class="timeline-line">
+      <span class="timeline-line-label">{{ event.label }}</span>
+      <span class="timeline-track">
+        {% if event.bar %}
+        <span class="timeline-bar{{ '' if event.is_exact else ' uncertain' }}{{ ' open-start' if event.bar.open_start }}{{ ' open-end' if event.bar.open_end }}"
+              style="left: {{ '%.2f'|format(event.bar.left) }}%; width: {{ '%.2f'|format(event.bar.width) }}%"></span>
+        {% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Kind</th><th>What</th><th>Period</th></tr></thead>
+    <tbody>
+      {% for event in events %}
+      <tr>
+        <td><span class="badge">{{ event.kind }}</span></td>
+        <td>
+          {{ event.label }}
+          {% if event.detail %}<span class="badge badge-{{ event.detail }}">{{ event.detail }}</span>{% endif %}
+        </td>
+        <td>
+          {{ event | period }}
+          {% if not event.is_exact %}<span class="badge badge-uncertain">uncertain</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if markers %}
+<section class="panel">
+  <h2>Map</h2>
+  <div class="place-map" data-place-map data-markers='{{ markers | tojson }}'></div>
+</section>
+{% endif %}
+
+{% if detail_groups %}
+<section class="panel">
+  <h2>Details</h2>
+  {% for group in detail_groups %}
+  <h3>{{ group.type.name }}{% if group.type.is_current %} <span class="muted">(current type)</span>{% endif %}</h3>
+  <dl class="place-meta">
+    {% for field in group.fields %}
+    <dt>{{ field.label }}</dt>
+    <dd>
+      {% if field.data_type == "boolean" %}{{ "Yes" if field.value == "true" else "No" }}{% else %}{{ field.value }}{% endif %}
+    </dd>
+    {% endfor %}
+  </dl>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Memories and sources</h2>
+  {% for memory in memories %}
+  <div class="memory-item">
+    <h3>
+      <a href="/submissions/{{ memory.submission_id }}">{{ memory.title }}</a>
+      <span class="badge">{{ memory.kind_label }}</span>
+    </h3>
+    <p class="muted">
+      Submitted by {{ memory.submitter_username }}
+      {% if memory.source_date_earliest and memory.source_date_latest %}
+        · dates from {{ memory.source_date_earliest.isoformat() }} to {{ memory.source_date_latest.isoformat() }}
+      {% elif memory.source_date_earliest %}
+        · dates from {{ memory.source_date_earliest.isoformat() }} or later
+      {% elif memory.source_date_latest %}
+        · dates from {{ memory.source_date_latest.isoformat() }} or earlier
+      {% endif %}
+    </p>
+    {% if memory.body %}<p class="memory-text">{{ memory.body }}</p>{% endif %}
+    {% if memory.file_path %}
+      {% set file_url = "/submissions/" ~ memory.submission_id ~ "/file" %}
+      {% if memory.is_image %}
+        <img class="submission-image" src="{{ file_url }}" alt="{{ memory.title }}">
+      {% else %}
+        <a href="{{ file_url }}">Open the file</a>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="empty">No memories or sources have been added to this place yet.</p>
+  {% endfor %}
+</section>
+
+{% if merged_sources %}
+<section class="panel">
+  <h2>Records merged into this place</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Former id</th><th>Merged</th><th>By</th><th>Note</th><th></th></tr></thead>
+    <tbody>
+      {% for source in merged_sources %}
+      <tr>
+        <td>{{ source.source_name or "unnamed" }}</td>
+        <td class="num">#{{ source.source_place_id }}</td>
+        <td>{{ source.merged_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ source.merged_by_username }}</td>
+        <td>{{ source.note or "" }}</td>
+        <td><a href="/merges/{{ source.merge_id }}">Merge record</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+  {% if markers %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='place_map.js') }}"></script>
+  {% endif %}
+{% endblock %}

@@ -65,7 +65,7 @@ KINDS = {
 }
 
 
-def _may_edit(user, created_by, review_status: str) -> bool:
+def may_edit_place(user, created_by, review_status: str) -> bool:
     """Curators and admins edit any place; a contributor edits their own while it is pending."""
     if user["role"] in ("curator", "admin"):
         return True
@@ -81,7 +81,7 @@ def _place_for_editing(place_id: int) -> dict:
     place = db.fetch_one("places/get_place", place_id=place_id)
     if place is None:
         abort(404)
-    if not _may_edit(g.user, place["created_by"], place["review_status"]):
+    if not may_edit_place(g.user, place["created_by"], place["review_status"]):
         abort(403)
     return place
 
@@ -172,7 +172,7 @@ def my_places():
     rows = db.fetch_all("places/list_my_places", user_id=g.user["user_id"])
     places = [
         {**row, "editable": row["status"] != "merged"
-         and _may_edit(g.user, g.user["user_id"], row["review_status"])}
+         and may_edit_place(g.user, g.user["user_id"], row["review_status"])}
         for row in rows
     ]
     return render_template("places/mine.html", places=places)
