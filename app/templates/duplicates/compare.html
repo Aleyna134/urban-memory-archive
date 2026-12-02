@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Compare places{% endblock %}
+{% block content %}
+<h1>Compare places</h1>
+<p class="lead">
+  Name similarity {% if pair.similarity is not none %}{{ "%.2f"|format(pair.similarity) }}{% else %}unknown{% endif %},
+  distance {{ pair.distance_km|distance }}.
+  {% if pair.is_dismissed %}A curator has marked this pair as not duplicates.{% endif %}
+</p>
+
+{% if not can_merge %}
+  {% for side in sides if side.status == "merged" %}
+    <p class="notice">
+      <a href="/places/{{ side.place_id }}">{{ side.current_name or "Place " ~ side.place_id }}</a>
+      (#{{ side.place_id }}) has been merged into
+      <a href="/places/{{ side.merged_into_id }}">place #{{ side.merged_into_id }}</a>.
+      A merged place can no longer be merged or dismissed.
+    </p>
+  {% endfor %}
+{% endif %}
+
+<div class="columns">
+  {% for side in sides %}
+  {% set history = histories[side.place_id] %}
+  <section class="panel">
+    <h2>
+      <a href="/places/{{ side.place_id }}">{{ side.current_name or "Place " ~ side.place_id }}</a>
+      <span class="badge badge-{{ side.status }}">{{ side.status }}</span>
+      <span class="badge badge-{{ side.review_status }}">{{ side.review_status }}</span>
+    </h2>
+    <dl>
+      <dt>Type</dt><dd>{{ side.type_name or "none" }}</dd>
+      <dt>Address</dt>
+      <dd>
+        {{ side.address_text or "no street address" }}{% if side.neighbourhood_name %}, {{ side.neighbourhood_name }}, {{ side.district }}{% endif %}
+      </dd>
+      <dt>Lifetime</dt><dd>{{ side|period }}</dd>
+      <dt>Description</dt><dd>{{ side.description or "none" }}</dd>
+      <dt>Records</dt>
+      <dd>
+        {{ side.name_count }} name{{ "" if side.name_count == 1 else "s" }},
+        {{ side.address_count }} address{{ "" if side.address_count == 1 else "es" }},
+        {{ side.type_count }} type{{ "" if side.type_count == 1 else "s" }},
+        {{ side.submission_count }} submission{{ "" if side.submission_count == 1 else "s" }}
+        ({{ side.approved_submission_count }} approved)
+      </dd>
+      <dt>Created by</dt>
+      <dd>{{ side.created_by_username or "unknown" }}, {{ side.created_at.strftime("%Y-%m-%d %H:%M") }}</dd>
+    </dl>
+
+    <h3>Names</h3>
+    <ul>
+      {% for name in history.names %}
+        <li>{{ name.name }}
+          {% if not name.is_primary %}<span class="badge badge-alias">alias</span>{% endif %}
+          <span class="muted">{{ name|period }}</span></li>
+      {% else %}<li class="muted">none</li>{% endfor %}
+    </ul>
+    <h3>Addresses</h3>
+    <ul>
+      {% for address in history.addresses %}
+        <li>{{ address.address_text or "no street address" }}, {{ address.neighbourhood_name }}, {{ address.district }}
+          <span class="muted">{{ address|period }}</span></li>
+      {% else %}<li class="muted">none</li>{% endfor %}
+    </ul>
+    <h3>Types</h3>
+    <ul>
+      {% for type in history.types %}
+        <li>{{ type.type_name }} <span class="muted">{{ type|period }}</span></li>
+      {% else %}<li class="muted">none</li>{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+
+{% if can_merge %}
+{% set a = sides[0] %}{% set b = sides[1] %}
+<h2>Decide</h2>
+<p class="hint">
+  Merging moves the source place's names, addresses, types, submissions and collection entries to the
+  target. Rows that conflict with the target's are trimmed or dropped, the source's page address
+  redirects to the target, and a snapshot of the source is kept in the merge history.
+</p>
+<div class="columns">
+  {% for source, target in [(a, b), (b, a)] %}
+  <form class="stacked panel" method="post" action="/merges">
+    <h3>Merge {{ source.current_name }} into {{ target.current_name }}</h3>
+    <input type="hidden" name="source_id" value="{{ source.place_id }}">
+    <input type="hidden" name="target_id" value="{{ target.place_id }}">
+    <label>Note
+      <input type="text" name="note" maxlength="500">
+    </label>
+    <div class="actions"><button class="danger">Merge #{{ source.place_id }} into #{{ target.place_id }}</button></div>
+  </form>
+  {% endfor %}
+</div>
+<form method="post" action="/duplicates/{{ a.place_id }}/{{ b.place_id }}/dismiss">
+  <button class="secondary">Not duplicates</button>
+</form>
+{% endif %}
+{% endblock %}

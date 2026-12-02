@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Duplicate candidates{% endblock %}
+{% block content %}
+<h1>Duplicate candidates</h1>
+<p class="lead">
+  Two places are candidates when a name of one resembles a name of the other
+  (trigram similarity) and they lie within the chosen distance of each other.
+  Former names and aliases count, so the matching names are shown when they differ
+  from the current ones.
+</p>
+
+{% for problem in problems %}<p class="form-error">{{ problem }}</p>{% endfor %}
+
+<form class="filters" method="get">
+  <label>Minimum similarity ({{ lowest_similarity }} to 1)
+    <input type="number" name="min_similarity" value="{{ min_similarity }}" min="{{ lowest_similarity }}" max="1" step="0.05">
+  </label>
+  <label>Maximum distance in km (up to {{ largest_distance }})
+    <input type="number" name="max_km" value="{{ max_km }}" min="0.01" max="{{ largest_distance }}" step="any">
+  </label>
+  <button>Filter</button>
+</form>
+
+{% if rows %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Place A</th><th>Place B</th><th>Matching names</th><th>Similarity</th><th>Distance</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>
+        <a href="/places/{{ row.place_a_id }}">{{ row.place_a_name }}</a>
+        {% if row.place_a_review_status == "pending" %}<span class="badge badge-pending">pending</span>{% endif %}
+      </td>
+      <td>
+        <a href="/places/{{ row.place_b_id }}">{{ row.place_b_name }}</a>
+        {% if row.place_b_review_status == "pending" %}<span class="badge badge-pending">pending</span>{% endif %}
+      </td>
+      <td>
+        {% if row.best_name_a != row.place_a_name or row.best_name_b != row.place_b_name %}
+          {{ row.best_name_a }} / {{ row.best_name_b }}
+        {% else %}
+          <span class="muted">current names</span>
+        {% endif %}
+      </td>
+      <td class="num">{{ "%.2f"|format(row.similarity) }}</td>
+      <td class="num">{{ row.distance_km|distance }}</td>
+      <td><a href="/duplicates/{{ row.place_a_id }}/{{ row.place_b_id }}">Compare</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No candidate pairs with these settings.</p>
+{% endif %}
+{% endblock %}

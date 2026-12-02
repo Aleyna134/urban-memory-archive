@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Merge history{% endblock %}
+{% block content %}
+<h1>Merge history</h1>
+<p class="lead">The latest {{ limit }} merges, newest first.</p>
+
+{% if rows %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>When</th><th>By</th><th>Merged place</th><th>Into</th><th>Note</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.merged_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>{{ row.merged_by_username }}</td>
+      <td>{{ row.source_name or "unnamed place" }} (#{{ row.source_place_id }})</td>
+      <td>
+        {% if row.target_name %}
+          <a href="/places/{{ row.target_place_id }}">{{ row.target_name }}</a>
+        {% elif row.target_merged_into_id %}
+          <a href="/places/{{ row.target_merged_into_id }}">place #{{ row.target_merged_into_id }}</a>
+          <span class="muted">(merged again)</span>
+        {% else %}
+          <a href="/places/{{ row.target_place_id }}">place #{{ row.target_place_id }}</a>
+        {% endif %}
+      </td>
+      <td>{{ row.note or "" }}</td>
+      <td><a href="{{ url_for('merges.detail', merge_id=row.merge_id) }}">Details</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No places have been merged yet.</p>
+{% endif %}
+{% endblock %}

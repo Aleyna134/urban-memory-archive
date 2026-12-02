@@ -24,8 +24,8 @@ def create_app() -> Flask:
     auth.init_app(app)
     periods.init_app(app)
 
-    from .blueprints import (admin, collections, home, map_view, moderation, place_types, places, reports,
-                             search, submissions, timeline, users)
+    from .blueprints import (admin, collections, duplicates, home, map_view, merges, moderation, place_types,
+                             places, reports, search, submissions, timeline, users)
 
     app.register_blueprint(home.bp)
     app.register_blueprint(search.bp)
@@ -39,6 +39,8 @@ def create_app() -> Flask:
     app.register_blueprint(map_view.bp)
     app.register_blueprint(timeline.bp)
     app.register_blueprint(admin.bp)
+    app.register_blueprint(duplicates.bp)
+    app.register_blueprint(merges.bp)
 
     @app.errorhandler(403)
     def forbidden(error):
