@@ -24,11 +24,9 @@
 --                              moderation_log
 -- The application therefore inserts no log row of its own, and the WHERE has
 -- no "status = 'pending'" test: a second decision must reach the trigger and
--- fail loudly, not silently update nothing. The trigger refuses any change to
--- a decided row's status, reviewer or note. Repeating exactly the same
--- decision (same outcome, reviewer and note, as after a double click) changes
--- nothing, so it is let through: no log row is written and the row is
--- returned as it already was, with its original reviewed_at.
+-- fail loudly, not silently update nothing. That includes repeating exactly
+-- the same decision (a double click): the trigger submission_review_once
+-- refuses any statement that sets the status of a decided row.
 --
 -- A :decision other than 'approved' or 'rejected' is refused with a
 -- CheckViolation: an unknown word by the CHECK on status, 'pending' by

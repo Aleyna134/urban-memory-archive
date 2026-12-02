@@ -23,9 +23,9 @@
 --   place_review_after    writes place_approved or place_rejected to
 --                         moderation_log
 -- There is no "review_status = 'pending'" test, so a second decision reaches
--- the trigger and fails instead of silently updating nothing. Repeating
--- exactly the same decision by the same reviewer changes nothing and is let
--- through: no log row is written and the original reviewed_at is returned.
+-- the trigger and fails instead of silently updating nothing. That includes
+-- repeating exactly the same decision: the trigger place_review_once refuses
+-- any statement that sets the review status of a decided place.
 --
 -- status = 'active' is tested: a merged place is frozen and is no longer a
 -- place of its own, so it cannot be reviewed. For a merged id the statement
