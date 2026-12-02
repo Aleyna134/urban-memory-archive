@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Moderation{% endblock %}
+{% block content %}
+<h1>Moderation</h1>
+<p class="lead">
+  {{ counts.pending_submissions }} pending submission{{ "" if counts.pending_submissions == 1 else "s" }}
+  and {{ counts.pending_places }} pending place{{ "" if counts.pending_places == 1 else "s" }}.
+  Oldest first.
+</p>
+
+<h2>Pending submissions</h2>
+<form class="filters" method="get">
+  <label>Kind
+    <select name="kind">
+      <option value="">Every kind</option>
+      {% for code, label in kinds.items() %}
+        <option value="{{ code }}" {{ "selected" if kind == code }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Filter</button>
+</form>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Kind</th><th>Submission</th><th>Source date</th><th>Submitted by</th><th>Places</th><th>Waiting</th><th>Decision</th></tr>
+  </thead>
+  <tbody>
+    {% for submission in submissions %}
+    <tr>
+      <td>{{ kinds[submission.kind] }}</td>
+      <td>
+        <a href="/submissions/{{ submission.submission_id }}">{{ submission.title }}</a>
+        {% if submission.body %}<br><span class="muted">{{ submission.body|truncate(140) }}</span>{% endif %}
+        {% if submission.file_path %}<br><a href="/submissions/{{ submission.submission_id }}/file">File</a>{% endif %}
+      </td>
+      <td>
+        {% if submission.source_date_earliest or submission.source_date_latest %}
+          {{ submission.source_date_earliest or "?" }} to {{ submission.source_date_latest or "?" }}
+        {% else %}
+          <span class="muted">unknown</span>
+        {% endif %}
+      </td>
+      <td>{{ submission.submitter_username }}</td>
+      <td>
+        {% for place in submission.places %}
+          <a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
+          {% if place.review_status == "pending" %}<span class="badge badge-pending">pending</span>{% endif %}{{ ", " if not loop.last }}
+        {% endfor %}
+      </td>
+      <td>{{ submission.age|age }}</td>
+      <td>
+        <form method="post" action="{{ url_for('moderation.decide_submission', submission_id=submission.submission_id) }}">
+          <input type="hidden" name="kind" value="{{ kind or '' }}">
+          <input type="text" name="note" maxlength="500" placeholder="Note to the submitter" aria-label="Note for {{ submission.title }}">
+          <div class="actions">
+            <button class="small" name="decision" value="approved">Approve</button>
+            <button class="small danger" name="decision" value="rejected">Reject</button>
+          </div>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">No submissions are waiting for review.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Pending places</h2>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Place</th><th>Type</th><th>Neighbourhood</th><th>Lifetime</th><th>Description</th><th>Created by</th><th>Waiting</th><th>Decision</th></tr>
+  </thead>
+  <tbody>
+    {% for place in places %}
+    <tr>
+      <td><a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a></td>
+      <td>{{ place.place_type or "" }}</td>
+      <td>{{ place.neighbourhood or "" }}{% if place.district %} <span class="muted">({{ place.district }})</span>{% endif %}</td>
+      <td>{{ place|period }}</td>
+      <td>{{ (place.description or "")|truncate(140) }}</td>
+      <td>{{ place.creator_username or "" }}</td>
+      <td>{{ place.age|age }}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('moderation.decide_place', place_id=place.place_id) }}">
+          <input type="hidden" name="kind" value="{{ kind or '' }}">
+          <button class="small" name="decision" value="approved">Approve</button>
+          <button class="small danger" name="decision" value="rejected">Reject</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="empty">No places are waiting for review.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Recent decisions</h2>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Time</th><th>Action</th><th>Target</th><th>Reviewer</th><th>Note</th></tr>
+  </thead>
+  <tbody>
+    {% for decision in decisions %}
+    <tr>
+      <td>{{ decision.logged_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>{{ decision.action.replace("_", " ") }}</td>
+      <td>
+        <a href="/{{ 'submissions' if decision.target_kind == 'submission' else 'places' }}/{{ decision.target_id }}">{{ decision.target_title or decision.target_kind ~ " " ~ decision.target_id }}</a>
+      </td>
+      <td>{{ decision.actor_username or "" }}</td>
+      <td>{{ decision.note or "" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">No decisions have been made yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
