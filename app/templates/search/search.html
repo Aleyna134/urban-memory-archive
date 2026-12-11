@@ -1,44 +1,58 @@
 {% extends "base.html" %}
 {% block title %}Search{% endblock %}
 {% block content %}
-<h1>Search places</h1>
-<p class="lead">Find places by any name they have had, by type, by neighbourhood, or by the year they were around.</p>
+<img class="decor decor-leaves" src="{{ url_for('static', filename='img/leaves-corner.webp') }}" alt="" aria-hidden="true" width="600" height="330">
+<section class="intro intro-search">
+  <div class="intro-text">
+    <div class="page-head">
+      <span class="icon-tile"><span class="icon icon-search" aria-hidden="true"></span></span>
+      <h1>Search places</h1>
+    </div>
+    <p class="lead">Find places by any name they have had, by type, by neighbourhood, or by the year they were around.</p>
+  </div>
+  <div class="intro-art">
+    <img class="intro-art-main" src="{{ url_for('static', filename='img/search-street.webp') }}" alt="" aria-hidden="true" width="1000" height="537">
+    <img class="intro-stamp" src="{{ url_for('static', filename='img/photo-stamp-2.webp') }}" alt="" aria-hidden="true" width="480" height="340">
+  </div>
+</section>
 
-<form class="filters" method="get" action="{{ url_for('search.search_page') }}">
-  <label>Name
-    <input type="search" name="name" value="{{ form.get('name', '') }}" placeholder="a name, a former name, a misspelling">
-  </label>
-  <label>Type
-    <select name="type">
-      <option value="">Any type</option>
-      {% for place_type in place_types %}
-        <option value="{{ place_type.place_type_id }}" {{ "selected" if form.get("type") == place_type.place_type_id|string }}>{{ place_type.name }}{{ "" if place_type.is_active else " (no longer offered)" }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  <label>Neighbourhood
-    <select name="neighbourhood">
-      <option value="">Any neighbourhood</option>
-      {% for district, group in neighbourhoods|groupby("district") %}
-        <optgroup label="{{ district }}">
-          {% for neighbourhood in group %}
-            <option value="{{ neighbourhood.neighbourhood_id }}" {{ "selected" if form.get("neighbourhood") == neighbourhood.neighbourhood_id|string }}>{{ neighbourhood.name }}</option>
-          {% endfor %}
-        </optgroup>
-      {% endfor %}
-    </select>
-  </label>
-  <label>Year
-    <input type="number" name="year" value="{{ form.get('year', '') }}" placeholder="e.g. 1985">
-  </label>
-  <button>Search</button>
-</form>
-<p class="hint">Type and neighbourhood match any type or address the place has had (in the chosen year, if there is one). The type and neighbourhood shown are the current ones.</p>
+<section class="panel search-panel">
+  <form class="filters" method="get" action="{{ url_for('search.search_page') }}">
+    <label class="filter-name">Name
+      <span class="input-icon"><span class="icon icon-search" aria-hidden="true"></span><input type="search" name="name" value="{{ form.get('name', '') }}" placeholder="a name, a former name, a misspelling"></span>
+    </label>
+    <label>Type
+      <select name="type">
+        <option value="">Any type</option>
+        {% for place_type in place_types %}
+          <option value="{{ place_type.place_type_id }}" {{ "selected" if form.get("type") == place_type.place_type_id|string }}>{{ place_type.name }}{{ "" if place_type.is_active else " (no longer offered)" }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Neighbourhood
+      <select name="neighbourhood">
+        <option value="">Any neighbourhood</option>
+        {% for district, group in neighbourhoods|groupby("district") %}
+          <optgroup label="{{ district }}">
+            {% for neighbourhood in group %}
+              <option value="{{ neighbourhood.neighbourhood_id }}" {{ "selected" if form.get("neighbourhood") == neighbourhood.neighbourhood_id|string }}>{{ neighbourhood.name }}</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="filter-year">Year
+      <input type="number" name="year" value="{{ form.get('year', '') }}" placeholder="e.g. 1985">
+    </label>
+    <button><span class="icon icon-search" aria-hidden="true"></span>Search</button>
+  </form>
+  <p class="hint callout"><span class="icon icon-info" aria-hidden="true"></span><span>Type and neighbourhood match any type or address the place has had (in the chosen year, if there is one). The type and neighbourhood shown are the current ones.</span></p>
+</section>
 
 {% for message in errors %}<p class="form-error">{{ message }}</p>{% endfor %}
 
 {% if results is not none %}
-  <p><strong>{{ results|length }}</strong> {{ "place" if results|length == 1 else "places" }} found{% if results|length == limit %} (showing the first {{ limit }}){% endif %}.</p>
+  <p class="result-count"><strong>{{ results|length }}</strong> {{ "place" if results|length == 1 else "places" }} found{% if results|length == limit %} (showing the first {{ limit }}){% endif %}.</p>
   <div class="table-wrap">
   <table>
     <thead>
@@ -52,7 +66,7 @@
       {% for place in results %}
       <tr>
         <td>
-          <a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
+          <a class="place-link" href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
           {% if place.matched_name %}<div class="hint">matched on former name/alias: {{ place.matched_name }}</div>{% endif %}
         </td>
         <td>{{ place.place_type or "" }}</td>
@@ -62,7 +76,7 @@
         {% if name %}<td class="num">{{ place.similarity }}</td>{% endif %}
       </tr>
       {% else %}
-      <tr><td colspan="6" class="empty">No places match.</td></tr>
+      <tr><td colspan="6" class="empty empty-state"><div class="empty-state-body"><img class="empty-art" src="{{ url_for('static', filename='img/empty-results.webp') }}" alt="" aria-hidden="true" width="560" height="438">No places match.</div></td></tr>
       {% endfor %}
     </tbody>
   </table>

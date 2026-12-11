@@ -9,48 +9,67 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">Urban Memory Archive <span>Ankara</span></a>
-    <nav class="main-nav" aria-label="Main">
-      <a href="/search">Search</a>
-      <a href="/map">Map</a>
-      <a href="/collections">Collections</a>
-      <a href="/reports">Reports</a>
-      {% if current_user %}
-        <span class="nav-group">
-          <span class="nav-label">Contribute</span>
-          <a href="/places/new">Add a place</a>
-          <a href="/submissions/new">Submit a memory</a>
-          <a href="/submissions/mine">My submissions</a>
-        </span>
-      {% endif %}
-      {% if current_user and current_user.role in ('curator', 'admin') %}
-        <span class="nav-group">
-          <span class="nav-label">Curate</span>
-          <a href="/moderation">Moderation</a>
-          <a href="/duplicates">Duplicates</a>
-          <a href="/merges">Merges</a>
-          <a href="/collections/manage">Manage collections</a>
-        </span>
-      {% endif %}
-      {% if current_user and current_user.role == 'admin' %}
-        <span class="nav-group">
-          <span class="nav-label">Administer</span>
-          <a href="/admin/users">Users</a>
-          <a href="/place-types">Place types</a>
-          <a href="/admin/report-views">Report views</a>
-          <a href="/admin/partitions">Log partitions</a>
-          <a href="/admin/indexes">Indexes</a>
-        </span>
-      {% endif %}
-    </nav>
-    <div class="session">
-      {% if current_user %}
-        <span class="who">{{ current_user.username }} <span class="role role-{{ current_user.role }}">{{ current_user.role }}</span></span>
-        <form method="post" action="{{ url_for('users.logout') }}"><button class="link-button">Log out</button></form>
-      {% else %}
-        <a href="{{ url_for('users.login') }}">Log in</a>
-        <a href="{{ url_for('users.register') }}">Register</a>
-      {% endif %}
+    <div class="header-inner" data-menu>
+      <a class="brand" href="/">
+        <span class="brand-mark"><span class="icon icon-landmark" aria-hidden="true"></span></span>
+        <span class="brand-text">Urban Memory Archive <span>Ankara</span></span>
+      </a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span class="icon icon-menu" aria-hidden="true"></span><span>Menu</span>
+      </button>
+      <div class="site-nav" id="site-nav">
+        <nav class="main-nav" aria-label="Main">
+          <a href="/"{% if request.path == "/" %} aria-current="page"{% endif %}><span class="icon icon-home" aria-hidden="true"></span><span>Home</span></a>
+          <a href="/search"{% if request.path.startswith("/search") %} aria-current="page"{% endif %}><span class="icon icon-search" aria-hidden="true"></span><span>Search</span></a>
+          <a href="/map"{% if request.path.startswith("/map") %} aria-current="page"{% endif %}><span class="icon icon-map" aria-hidden="true"></span><span>Map</span></a>
+          <a href="/collections"{% if request.path.startswith("/collections") %} aria-current="page"{% endif %}><span class="icon icon-layers" aria-hidden="true"></span><span>Collections</span></a>
+          <a href="/reports"{% if request.path.startswith("/reports") %} aria-current="page"{% endif %}><span class="icon icon-chart" aria-hidden="true"></span><span>Reports</span></a>
+        </nav>
+        <div class="session">
+          {% if current_user %}
+            <div class="user-menu" data-menu="dropdown">
+              <button type="button" class="user-menu-toggle" aria-expanded="false" aria-controls="user-menu" data-menu-toggle>
+                <span class="avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span>
+                <span class="who">{{ current_user.username }} <span class="role role-{{ current_user.role }}">{{ current_user.role }}</span></span>
+                <span class="icon icon-chevron-down" aria-hidden="true"></span>
+              </button>
+              <div class="user-menu-panel" id="user-menu">
+                {% if current_user %}
+                  <div class="nav-group">
+                    <span class="nav-label"><span class="icon icon-users" aria-hidden="true"></span>Contribute</span>
+                    <a href="/places/new">Add a place</a>
+                    <a href="/submissions/new">Submit a memory</a>
+                    <a href="/submissions/mine">My submissions</a>
+                  </div>
+                {% endif %}
+                {% if current_user and current_user.role in ('curator', 'admin') %}
+                  <div class="nav-group">
+                    <span class="nav-label"><span class="icon icon-shield" aria-hidden="true"></span>Curate</span>
+                    <a href="/moderation">Moderation</a>
+                    <a href="/duplicates">Duplicates</a>
+                    <a href="/merges">Merges</a>
+                    <a href="/collections/manage">Manage collections</a>
+                  </div>
+                {% endif %}
+                {% if current_user and current_user.role == 'admin' %}
+                  <div class="nav-group">
+                    <span class="nav-label"><span class="icon icon-sliders" aria-hidden="true"></span>Administer</span>
+                    <a href="/admin/users">Users</a>
+                    <a href="/place-types">Place types</a>
+                    <a href="/admin/report-views">Report views</a>
+                    <a href="/admin/partitions">Log partitions</a>
+                    <a href="/admin/indexes">Indexes</a>
+                  </div>
+                {% endif %}
+                <form method="post" action="{{ url_for('users.logout') }}"><button class="menu-logout"><span class="icon icon-logout" aria-hidden="true"></span>Log out</button></form>
+              </div>
+            </div>
+          {% else %}
+            <a class="session-link" href="{{ url_for('users.login') }}">Log in</a>
+            <a class="button" href="{{ url_for('users.register') }}">Register</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </header>
 
@@ -64,9 +83,12 @@
   </main>
 
   <footer class="site-footer">
-    CENG454 Database Applications · Gazi University · Aleyna Karaağaç, Irmak Su Yıldız
+    <img class="footer-art" src="{{ url_for('static', filename='img/ankara-skyline.webp') }}" alt="" aria-hidden="true" width="1400" height="231" loading="lazy">
+    <span class="footer-brand"><span class="icon icon-landmark" aria-hidden="true"></span>Urban Memory Archive</span>
+    <span>Ankara</span>
   </footer>
   <script src="{{ url_for('static', filename='period_form.js') }}"></script>
+  <script src="{{ url_for('static', filename='menu.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

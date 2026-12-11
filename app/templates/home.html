@@ -1,42 +1,64 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<h1>Places Ankara remembers</h1>
-<p class="lead">
-  An archive of bookstores, cinemas, cafés, arcades and other places in Ankara that have
-  disappeared, closed or changed, with the memories, photographs and documents attached to them.
-</p>
+<img class="decor decor-leaves" src="{{ url_for('static', filename='img/leaves-corner.webp') }}" alt="" aria-hidden="true" width="600" height="330">
+<section class="hero intro">
+  <img class="decor decor-stamp" src="{{ url_for('static', filename='img/photo-stamp-1.webp') }}" alt="" aria-hidden="true" width="500" height="352">
+  <div class="intro-text">
+    <h1 class="display">Places <em>Ankara</em> remembers</h1>
+    <p class="lead">
+      An archive of bookstores, cinemas, cafés, arcades and other places in Ankara that have
+      disappeared, closed or changed, with the memories, photographs and documents attached to them.
+    </p>
 
-<form class="filters" method="get" action="/search">
-  <label>Search by current or former name
-    <input type="search" name="name" placeholder="e.g. Büyük Sinema">
-  </label>
-  <button>Search</button>
-</form>
+    <form class="search-bar" method="get" action="/search">
+      <label for="home-search">Search by current or former name</label>
+      <div class="search-bar-field">
+        <span class="icon icon-search" aria-hidden="true"></span>
+        <input id="home-search" type="search" name="name" placeholder="e.g. Büyük Sinema">
+        <button><span class="icon icon-search" aria-hidden="true"></span>Search</button>
+      </div>
+    </form>
+  </div>
+  <div class="intro-art">
+    <img class="intro-art-main" src="{{ url_for('static', filename='img/hero-street.webp') }}" alt="" aria-hidden="true" width="1200" height="729">
+  </div>
+</section>
 
-<div class="cards">
-  <div class="card"><div class="figure">{{ totals.place_count }}</div>places in the archive</div>
-  <div class="card"><div class="figure">{{ totals.submission_count }}</div>approved memories and sources</div>
-  <div class="card"><div class="figure">{{ totals.collection_count }}</div>published collections</div>
+<div class="cards stats">
+  <div class="card stat tone-accent">
+    <span class="icon-tile"><span class="icon icon-store" aria-hidden="true"></span></span>
+    <div><div class="figure">{{ totals.place_count }}</div>places in the archive</div>
+  </div>
+  <div class="card stat tone-ochre">
+    <span class="icon-tile"><span class="icon icon-image" aria-hidden="true"></span></span>
+    <div><div class="figure">{{ totals.submission_count }}</div>approved memories and sources</div>
+  </div>
+  <div class="card stat tone-sage">
+    <span class="icon-tile"><span class="icon icon-book" aria-hidden="true"></span></span>
+    <div><div class="figure">{{ totals.collection_count }}</div>published collections</div>
+  </div>
 </div>
 
 <div class="columns">
   <div class="panel">
-    <h2>Explore</h2>
-    <ul>
-      <li><a href="/map">Map with year selector</a> — which places existed, or may have existed, in a chosen year</li>
-      <li><a href="/search">Search</a> by name, type, neighbourhood and year</li>
-      <li><a href="/collections">Collections</a> put together by curators</li>
-      <li><a href="/reports">Reports</a> — type trends, most remembered places, places without a verified source</li>
+    <img class="panel-art panel-art-explore" src="{{ url_for('static', filename='img/explore-panel.webp') }}" alt="" aria-hidden="true" width="480" height="252" loading="lazy">
+    <h2 class="panel-title"><span class="title-mark"><span class="icon icon-compass" aria-hidden="true"></span></span>Explore</h2>
+    <ul class="link-list">
+      <li><span class="icon-tile"><span class="icon icon-map" aria-hidden="true"></span></span><span><a href="/map">Map with year selector</a> — which places existed, or may have existed, in a chosen year</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
+      <li><span class="icon-tile"><span class="icon icon-search" aria-hidden="true"></span></span><span><a href="/search">Search</a> by name, type, neighbourhood and year</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
+      <li><span class="icon-tile"><span class="icon icon-layers" aria-hidden="true"></span></span><span><a href="/collections">Collections</a> put together by curators</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
+      <li><span class="icon-tile"><span class="icon icon-chart" aria-hidden="true"></span></span><span><a href="/reports">Reports</a> — type trends, most remembered places, places without a verified source</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
     </ul>
   </div>
   <div class="panel">
-    <h2>Contribute</h2>
+    <img class="panel-art panel-art-contribute" src="{{ url_for('static', filename='img/contribute-panel.webp') }}" alt="" aria-hidden="true" width="420" height="299" loading="lazy">
+    <h2 class="panel-title"><span class="title-mark"><span class="icon icon-users" aria-hidden="true"></span></span>Contribute</h2>
     {% if current_user %}
-      <ul>
-        <li><a href="/places/new">Add a place</a> that is missing from the archive</li>
-        <li><a href="/submissions/new">Submit a memory or source</a> for a place</li>
-        <li><a href="/submissions/mine">See your submissions</a> and what curators decided</li>
+      <ul class="link-list">
+        <li><span class="icon-tile"><span class="icon icon-plus" aria-hidden="true"></span></span><span><a href="/places/new">Add a place</a> that is missing from the archive</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
+        <li><span class="icon-tile"><span class="icon icon-image" aria-hidden="true"></span></span><span><a href="/submissions/new">Submit a memory or source</a> for a place</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
+        <li><span class="icon-tile"><span class="icon icon-file" aria-hidden="true"></span></span><span><a href="/submissions/mine">See your submissions</a> and what curators decided</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
       </ul>
     {% else %}
       <p><a href="{{ url_for('users.register') }}">Register</a> or <a href="{{ url_for('users.login') }}">log in</a>
