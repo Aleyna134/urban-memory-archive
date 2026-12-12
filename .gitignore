@@ -5,6 +5,3 @@ __pycache__/
 .pytest_cache/
 instance/
 
-app/sql/core/
-scripts/queries.py
-docs/
