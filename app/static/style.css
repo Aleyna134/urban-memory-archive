@@ -195,6 +195,9 @@ h3 { font-size: 1.15rem; font-weight: 650; margin: 1.4rem 0 0.4rem; }
 .icon-archive { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='5' rx='1'/%3E%3Cpath d='M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9'/%3E%3Cpath d='M10 13h4'/%3E%3C/svg%3E"); }
 .icon-tag { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.5'/%3E%3C/svg%3E"); }
 .icon-grid { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='6.5' height='6.5' rx='1.2'/%3E%3Crect x='13.5' y='4' width='6.5' height='6.5' rx='1.2'/%3E%3Crect x='4' y='13.5' width='6.5' height='6.5' rx='1.2'/%3E%3Crect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.2'/%3E%3C/svg%3E"); }
+.icon-mic { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0'/%3E%3Cpath d='M12 18v3'/%3E%3C/svg%3E"); }
+.icon-newspaper { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z'/%3E%3Cpath d='M17 9h3v9a2 2 0 0 1-2 2'/%3E%3Cpath d='M7 9h7M7 13h7M7 16h4'/%3E%3C/svg%3E"); }
+.icon-upload { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E"); }
 
 /* Header and navigation */
 .site-header {
@@ -280,44 +283,54 @@ h3 { font-size: 1.15rem; font-weight: 650; margin: 1.4rem 0 0.4rem; }
 }
 .who { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; line-height: 1.15; }
 
+/* The account menu is at most as tall as the window below the header. Its
+   links scroll inside it; "Log out" stays below them, always in view. */
 .user-menu-panel {
   display: none;
   position: absolute;
   right: 0;
   top: calc(100% + 0.6rem);
+  flex-direction: column;
   width: 17rem;
-  padding: 0.5rem;
+  max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
+  padding: 0.3rem;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
 }
-.user-menu-toggle[aria-expanded="true"] + .user-menu-panel { display: block; }
-.nav-group { display: flex; flex-direction: column; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+.user-menu-toggle[aria-expanded="true"] + .user-menu-panel { display: flex; }
+.user-menu-links { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.nav-group { display: flex; flex-direction: column; padding: 0.15rem 0; border-bottom: 1px solid var(--line); }
+.nav-group:last-child { border-bottom: none; }
 .nav-label {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.3rem 0.6rem;
+  padding: 0.2rem 0.6rem 0.05rem;
   font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.1;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
 }
 .nav-group a, .menu-logout {
-  display: block;
-  padding: 0.4rem 0.6rem 0.4rem 2.3rem;
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.15rem 0.6rem 0.15rem 2.3rem;
   border-radius: 8px;
+  line-height: 1.3;
   color: var(--ink);
   text-decoration: none;
 }
+.nav-group a:focus-visible, .menu-logout:focus-visible { outline-offset: -2px; }
 .nav-group a:hover { background: var(--paper-deep); color: var(--heading); }
 .nav-group a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-strong); }
-.user-menu-panel form { padding-top: 0.4rem; }
+.user-menu-panel form { flex: none; margin-top: 0.2rem; padding-top: 0.3rem; border-top: 1px solid var(--line); }
 .menu-logout {
-  display: flex;
-  align-items: center;
   gap: 0.45rem;
   width: 100%;
   padding-left: 0.6rem;
@@ -328,6 +341,9 @@ h3 { font-size: 1.15rem; font-weight: 650; margin: 1.4rem 0 0.4rem; }
   justify-content: flex-start;
 }
 .menu-logout:hover { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+@media (pointer: coarse), (max-width: 1000px) {
+  .nav-group a, .menu-logout { min-height: 2.75rem; }
+}
 
 /* Page layout */
 main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 2.25rem 1.5rem 3rem; }
@@ -698,7 +714,8 @@ select {
   background-size: 1.1rem;
 }
 input::placeholder, textarea::placeholder { color: #a8927f; }
-textarea { min-height: 7rem; }
+/* Text areas grow only downwards, so they never leave their column. */
+textarea { box-sizing: border-box; max-width: 100%; min-height: 7rem; max-height: 60vh; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input:disabled { background: var(--paper-deep); color: var(--muted); }
@@ -1018,6 +1035,27 @@ main:has(.auth-card) { --leaves-edge: 184px; }
 .flash { position: relative; z-index: 3; }
 @media (min-width: 1360px) { .decor-leaves { display: block; } }
 @media (min-width: 720px) { main:has(.auth-card) .decor-leaves { display: block; } }
+/* A pencil drawing in the empty right side of a page title. The title block
+   is tall enough to hold it, so the drawing ends above whatever follows; it
+   sits right of the lead paragraph (at most 46rem wide), ends at the content's
+   right edge, and fades out along its left, right and bottom edges. A tall
+   drawing is limited by height, a wide one by the space beside the lead. */
+.sketch-head { position: relative; }
+.decor-sketch {
+  top: 0;
+  right: 0;
+  width: auto;
+  max-width: min(360px, calc(100% - 47rem));
+  max-height: 12rem;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%, #000 80%, transparent), linear-gradient(to top, transparent, #000 35%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 30%, #000 80%, transparent), linear-gradient(to top, transparent, #000 35%);
+  mask-composite: intersect;
+}
+@media (min-width: 1100px) {
+  .sketch-head { min-height: 13rem; }
+  .decor-sketch { display: block; }
+}
 
 .footer-art {
   position: absolute;
@@ -1057,6 +1095,8 @@ main:has(.auth-card) { --leaves-edge: 184px; }
     align-items: stretch;
     gap: 0.5rem;
     max-height: calc(100vh - 4.5rem);
+    max-height: calc(100dvh - 4.5rem);
+    overscroll-behavior: contain;
     overflow-y: auto;
     padding: 0.75rem 1.5rem 1.25rem;
     background: var(--panel);
@@ -1068,7 +1108,9 @@ main:has(.auth-card) { --leaves-edge: 184px; }
   .main-nav a { border-radius: var(--radius-sm); }
   .session { flex-wrap: wrap; padding: 0.75rem 0 0; border-left: none; border-top: 1px solid var(--line); }
   .user-menu { width: 100%; }
-  .user-menu-panel { position: static; width: auto; margin-top: 0.4rem; box-shadow: none; }
+  .user-menu-panel { position: static; width: auto; max-height: none; margin-top: 0.4rem; box-shadow: none; }
+  .user-menu-links { overflow: visible; }
+  .user-menu-panel form { position: sticky; bottom: 0; padding-bottom: 0.3rem; background: var(--panel); box-shadow: 0 1.25rem 0 var(--panel); }
   .search-panel .filters { grid-template-columns: 1fr 1fr; }
   .search-panel .filter-name { grid-column: 1 / -1; }
 }
@@ -1632,10 +1674,10 @@ main:has(.auth-card) { --leaves-edge: 184px; }
 }
 .report-sheet table { background: var(--field); border: 1px solid var(--line); }
 
-/* Add a place: the four parts of the form as panels on a two-column grid. The
-   address panel has its fields on the left and the picking map beside them;
+/* Forms laid out as panels on a two-column grid, each panel headed by an icon
+   tile, its title and a short note. On the add-place form the address panel has its fields on the left and the picking map beside them;
    the type panel has the type on the left and its period on the right. */
-.place-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.panel-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 .form-panel { display: flex; flex-direction: column; gap: 1rem; margin: 0; }
 .form-panel-wide { grid-column: 1 / -1; }
 .form-panel-head { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.25rem; }
@@ -1651,8 +1693,8 @@ main:has(.auth-card) { --leaves-edge: 184px; }
   box-shadow: 0 2px 5px rgba(75, 40, 18, 0.12);
 }
 .form-panel-head .icon-tile .icon { width: 1.45rem; height: 1.45rem; }
-.place-form input[type=text], .place-form input[type=date], .place-form select, .place-form textarea { background-color: #fffaf1; border-color: #dfcaa9; }
-.place-form textarea { min-height: 5.5rem; }
+.panel-form input[type=text], .panel-form input[type=date], .panel-form input[type=search], .panel-form select, .panel-form textarea { background-color: #fffaf1; border-color: #dfcaa9; }
+.panel-form textarea { min-height: 5.5rem; }
 
 .address-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem 1.75rem; }
 .address-layout .coordinate-picker { display: contents; }
@@ -1664,12 +1706,83 @@ main:has(.auth-card) { --leaves-edge: 184px; }
 .type-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem 2rem; align-items: start; }
 .type-layout .period-form { padding-left: 2rem; border-left: 1px solid var(--line); }
 
-.place-form-actions { grid-column: 1 / -1; justify-content: flex-end; }
-.place-form-actions button { padding: 0.75rem 1.6rem; font-size: 1.05rem; }
+.form-panel-actions { grid-column: 1 / -1; justify-content: flex-end; }
+.form-panel-actions button { padding: 0.75rem 1.6rem; font-size: 1.05rem; }
 
 @media (max-width: 900px) {
-  .place-form, .address-layout, .type-layout { grid-template-columns: minmax(0, 1fr); }
+  .panel-form, .address-layout, .type-layout { grid-template-columns: minmax(0, 1fr); }
   .address-layout .picker-map, .address-layout .coordinate-picker > .hint, .address-layout .period-form { grid-column: 1; grid-row: auto; }
   .address-layout .picker-map { min-height: 16rem; }
   .type-layout .period-form { padding-left: 0; border-left: none; }
 }
+
+/* Submit a memory: the memory or source on the left; its dates and places
+   stacked on the right. */
+.submission-form { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+.form-column { display: flex; flex-direction: column; gap: 1.5rem; }
+fieldset.form-panel { min-width: 0; }
+/* The place lists take no room in the panel while they are empty. */
+.form-panel .chosen-places:not(:has(li)), .form-panel .place-results:not(:has(li)) { display: none; }
+@media (max-width: 900px) { .submission-form { grid-template-columns: minmax(0, 1fr); } }
+
+/* The kind as a row of cards. The radio buttons stay in the cards, invisible
+   but focusable, so the arrow keys still move the choice. */
+.kind-choice { margin: 0; padding: 0; border: none; background: none; container-type: inline-size; }
+.kind-choice legend { padding: 0; margin-bottom: 0.45rem; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; }
+.kind-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; }
+.kind-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 5.6rem;
+  padding: 0.8rem 0.45rem;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  color: var(--ink);
+  background: #fffaf1;
+  border: 1px solid #dfcaa9;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.kind-card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kind-card .icon { width: 1.5rem; height: 1.5rem; color: var(--accent); }
+.kind-card:hover { border-color: var(--accent); }
+.kind-card:has(input:checked) { color: var(--accent-strong); background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.kind-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+@container (max-width: 28rem) {
+  .kind-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kind-card { min-height: 0; flex-direction: row; justify-content: flex-start; padding: 0.7rem 0.8rem; text-align: left; }
+  .kind-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* The file input covers the whole upload area, invisible, so clicking,
+   dropping a file or pressing a key on it opens the browser's own chooser. */
+.file-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.4rem 1rem;
+  text-align: center;
+  font-weight: 400;
+  color: var(--muted);
+  background: #fffaf1;
+  border: 2px dashed #d3b48a;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.file-drop input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.file-drop .icon { width: 1.8rem; height: 1.8rem; margin-bottom: 0.2rem; color: var(--accent); }
+.file-drop-title { font-weight: 700; color: var(--accent-strong); }
+.file-drop-types { font-size: 0.9rem; }
+.file-drop-name { margin-top: 0.35rem; font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+.file-drop-name:empty { display: none; }
+.file-drop:hover, .file-drop.has-file { border-color: var(--accent); background: var(--accent-soft); }
+.file-drop.has-file { border-style: solid; }
+.file-drop:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }

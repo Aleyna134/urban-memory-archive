@@ -34,34 +34,36 @@
                 <span class="icon icon-chevron-down" aria-hidden="true"></span>
               </button>
               <div class="user-menu-panel" id="user-menu">
-                {% if current_user %}
-                  <div class="nav-group">
-                    <span class="nav-label"><span class="icon icon-users" aria-hidden="true"></span>Contribute</span>
-                    <a href="/places/new">Add a place</a>
-                    <a href="{{ url_for('places.my_places') }}"{% if request.path == url_for('places.my_places') %} aria-current="page"{% endif %}>My places</a>
-                    <a href="/submissions/new">Submit a memory</a>
-                    <a href="/submissions/mine">My submissions</a>
-                  </div>
-                {% endif %}
-                {% if current_user and current_user.role in ('curator', 'admin') %}
-                  <div class="nav-group">
-                    <span class="nav-label"><span class="icon icon-shield" aria-hidden="true"></span>Curate</span>
-                    <a href="/moderation">Moderation</a>
-                    <a href="/duplicates">Duplicates</a>
-                    <a href="/merges">Merges</a>
-                    <a href="/collections/manage">Manage collections</a>
-                  </div>
-                {% endif %}
-                {% if current_user and current_user.role == 'admin' %}
-                  <div class="nav-group">
-                    <span class="nav-label"><span class="icon icon-sliders" aria-hidden="true"></span>Administer</span>
-                    <a href="/admin/users">Users</a>
-                    <a href="/place-types">Place types</a>
-                    <a href="/admin/report-views">Report views</a>
-                    <a href="/admin/partitions">Log partitions</a>
-                    <a href="/admin/indexes">Indexes</a>
-                  </div>
-                {% endif %}
+                <div class="user-menu-links">
+                  {% if current_user %}
+                    <div class="nav-group">
+                      <span class="nav-label"><span class="icon icon-users" aria-hidden="true"></span>Contribute</span>
+                      <a href="/places/new">Add a place</a>
+                      <a href="{{ url_for('places.my_places') }}"{% if request.path == url_for('places.my_places') %} aria-current="page"{% endif %}>My places</a>
+                      <a href="/submissions/new">Submit a memory</a>
+                      <a href="/submissions/mine">My submissions</a>
+                    </div>
+                  {% endif %}
+                  {% if current_user and current_user.role in ('curator', 'admin') %}
+                    <div class="nav-group">
+                      <span class="nav-label"><span class="icon icon-shield" aria-hidden="true"></span>Curate</span>
+                      <a href="/moderation">Moderation</a>
+                      <a href="/duplicates">Duplicates</a>
+                      <a href="/merges">Merges</a>
+                      <a href="/collections/manage">Manage collections</a>
+                    </div>
+                  {% endif %}
+                  {% if current_user and current_user.role == 'admin' %}
+                    <div class="nav-group">
+                      <span class="nav-label"><span class="icon icon-sliders" aria-hidden="true"></span>Administer</span>
+                      <a href="/admin/users">Users</a>
+                      <a href="/place-types">Place types</a>
+                      <a href="/admin/report-views">Report views</a>
+                      <a href="/admin/partitions">Log partitions</a>
+                      <a href="/admin/indexes">Indexes</a>
+                    </div>
+                  {% endif %}
+                </div>
                 <form method="post" action="{{ url_for('users.logout') }}"><button class="menu-logout"><span class="icon icon-logout" aria-hidden="true"></span>Log out</button></form>
               </div>
             </div>

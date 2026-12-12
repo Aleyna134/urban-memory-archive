@@ -1,66 +1,103 @@
 {% extends "base.html" %}
 {% block title %}Submit a memory{% endblock %}
 {% block content %}
-<div class="page-head">
-  <span class="icon-tile"><span class="icon icon-image" aria-hidden="true"></span></span>
-  <h1>Submit a memory or source</h1>
+<div class="sketch-head">
+  <div class="page-head">
+    <span class="icon-tile"><span class="icon icon-image" aria-hidden="true"></span></span>
+    <h1>Submit a memory or source</h1>
+  </div>
+  <p class="lead">Share a memory, an oral account, a photo, a document or a newspaper clipping about places in the archive. A curator reviews it before it is public.</p>
+  <img class="decor decor-sketch" src="{{ url_for('static', filename='img/memory-letters.webp') }}" alt="" aria-hidden="true" width="480" height="351">
 </div>
-<p class="lead">Share a memory, an oral account, a photo, a document or a newspaper clipping about places in the archive. A curator reviews it before it is public.</p>
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
 
-<form class="stacked panel" method="post" enctype="multipart/form-data">
-  <label>Kind
-    <select name="kind" required>
-      {% for value, label in kinds.items() %}
-        <option value="{{ value }}" {{ "selected" if form.get("kind") == value }}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  <label>Title
-    <input type="text" name="title" value="{{ form.get('title', '') }}" required>
-  </label>
-  <label>Text
-    <textarea name="body">{{ form.get('body', '') }}</textarea>
-  </label>
-  <label>File (optional: jpg, png, gif, webp, pdf or txt)
-    <input type="file" name="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt">
-  </label>
-  <p class="hint">A submission needs a text, a file, or both. A file chosen before an error has to be chosen again.</p>
-
-  <fieldset>
-    <legend>When does it date from? (optional)</legend>
-    <div class="date-range">
-      <label>Earliest
-        <input type="date" name="source_date_earliest" value="{{ form.get('source_date_earliest', '') }}">
-      </label>
-      <label>Latest
-        <input type="date" name="source_date_latest" value="{{ form.get('source_date_latest', '') }}">
-      </label>
-    </div>
-  </fieldset>
-
-  <fieldset class="place-picker" data-search-url="/api/places/search">
-    <legend>Places it is about</legend>
-    <ul class="chosen-places" id="chosen-places">
-      {% for place in chosen_places %}
-      <li>
-        <input type="hidden" name="place_id" value="{{ place.place_id }}">
-        <span>{{ place.name or "Place " ~ place.place_id }}{% if place.neighbourhood %}, {{ place.neighbourhood }}{% endif %}{% if place.review_status == "pending" %} (awaiting review){% endif %}</span>
-        <button type="button" class="link-button remove-place">Remove</button>
-      </li>
-      {% endfor %}
-    </ul>
-    <label>Search for a place to add
-      <input type="search" id="place-search" autocomplete="off" placeholder="a name, a former name">
+{% set kind_icons = {"memory": "quote", "oral_account": "mic", "photo": "image", "document": "file", "newspaper_clipping": "newspaper"} %}
+<form class="panel-form submission-form" method="post" enctype="multipart/form-data">
+  <section class="panel form-panel">
+    <header class="form-panel-head">
+      <span class="icon-tile"><span class="icon icon-quote" aria-hidden="true"></span></span>
+      <div>
+        <h2>The memory or source</h2>
+        <p class="form-panel-note">What it is, with its text, a file or both.</p>
+      </div>
+    </header>
+    <fieldset class="kind-choice">
+      <legend>Kind</legend>
+      <div class="kind-cards">
+        {% for value, label in kinds.items() %}
+        <label class="kind-card">
+          <input type="radio" name="kind" value="{{ value }}" required {{ "checked" if form.get("kind") == value or (not form.get("kind") and loop.first) }}>
+          <span class="icon icon-{{ kind_icons[value] }}" aria-hidden="true"></span>
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label>Title
+      <input type="text" name="title" value="{{ form.get('title', '') }}" required>
     </label>
-    <ul class="place-results" id="place-results"></ul>
-    <p class="hint">Search by any name the place has had, then choose it from the results.</p>
-  </fieldset>
+    <label>Text
+      <textarea name="body">{{ form.get('body', '') }}</textarea>
+    </label>
+    <label class="file-drop" data-file-drop>
+      <input type="file" name="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt">
+      <span class="icon icon-upload" aria-hidden="true"></span>
+      <span class="file-drop-title">Choose a file</span>
+      <span class="file-drop-types">File (optional: jpg, png, gif, webp, pdf or txt)</span>
+      <span class="file-drop-name" data-file-name></span>
+    </label>
+    <p class="hint">A submission needs a text, a file, or both. A file chosen before an error has to be chosen again.</p>
+  </section>
 
-  <div class="actions"><button>Submit</button></div>
+  <div class="form-column">
+    <fieldset class="panel form-panel" aria-labelledby="source-date-title">
+      <header class="form-panel-head">
+        <span class="icon-tile"><span class="icon icon-calendar" aria-hidden="true"></span></span>
+        <div>
+          <h2 id="source-date-title">When does it date from? (optional)</h2>
+          <p class="form-panel-note">The earliest and latest dates it can be from.</p>
+        </div>
+      </header>
+      <div class="date-range">
+        <label>Earliest
+          <input type="date" name="source_date_earliest" value="{{ form.get('source_date_earliest', '') }}">
+        </label>
+        <label>Latest
+          <input type="date" name="source_date_latest" value="{{ form.get('source_date_latest', '') }}">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="panel form-panel place-picker" data-search-url="/api/places/search" aria-labelledby="places-title">
+      <header class="form-panel-head">
+        <span class="icon-tile"><span class="icon icon-pin" aria-hidden="true"></span></span>
+        <div>
+          <h2 id="places-title">Places it is about</h2>
+          <p class="form-panel-note">The places in the archive it tells about.</p>
+        </div>
+      </header>
+      <ul class="chosen-places" id="chosen-places">
+        {% for place in chosen_places %}
+        <li>
+          <input type="hidden" name="place_id" value="{{ place.place_id }}">
+          <span>{{ place.name or "Place " ~ place.place_id }}{% if place.neighbourhood %}, {{ place.neighbourhood }}{% endif %}{% if place.review_status == "pending" %} (awaiting review){% endif %}</span>
+          <button type="button" class="link-button remove-place">Remove</button>
+        </li>
+        {% endfor %}
+      </ul>
+      <label>Search for a place to add
+        <input type="search" id="place-search" autocomplete="off" placeholder="a name, a former name">
+      </label>
+      <ul class="place-results" id="place-results"></ul>
+      <p class="hint">Search by any name the place has had, then choose it from the results.</p>
+    </fieldset>
+  </div>
+
+  <div class="actions form-panel-actions"><button>Submit</button></div>
 </form>
 {% endblock %}
 {% block scripts %}
   <script src="{{ url_for('static', filename='place_picker.js') }}"></script>
+  <script src="{{ url_for('static', filename='file_drop.js') }}"></script>
 {% endblock %}

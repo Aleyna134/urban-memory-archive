@@ -6,15 +6,19 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 {% endblock %}
 {% block content %}
-<div class="page-head">
-  <span class="icon-tile"><span class="icon icon-plus" aria-hidden="true"></span></span>
-  <h1>Add a place</h1>
+<img class="decor decor-leaves" src="{{ url_for('static', filename='img/leaves-corner.webp') }}" alt="" aria-hidden="true" width="600" height="330">
+<div class="sketch-head">
+  <div class="page-head">
+    <span class="icon-tile"><span class="icon icon-plus" aria-hidden="true"></span></span>
+    <h1>Add a place</h1>
+  </div>
+  <p class="lead">Describe a place that closed, moved or changed. A curator reviews it before it becomes public. More names, addresses and types can be added afterwards.</p>
+  <img class="decor decor-sketch" src="{{ url_for('static', filename='img/explore-panel.webp') }}" alt="" aria-hidden="true" width="480" height="252">
 </div>
-<p class="lead">Describe a place that closed, moved or changed. A curator reviews it before it becomes public. More names, addresses and types can be added afterwards.</p>
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
 
-<form class="place-form" method="post">
+<form class="panel-form" method="post">
   <section class="panel form-panel">
     <header class="form-panel-head">
       <span class="icon-tile"><span class="icon icon-store" aria-hidden="true"></span></span>
@@ -73,7 +77,7 @@
     </div>
   </section>
 
-  <div class="actions place-form-actions"><button><span class="icon icon-plus" aria-hidden="true"></span>Add the place</button></div>
+  <div class="actions form-panel-actions"><button><span class="icon icon-plus" aria-hidden="true"></span>Add the place</button></div>
 </form>
 {% endblock %}
 {% block scripts %}
