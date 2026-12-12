@@ -38,6 +38,7 @@
                   <div class="nav-group">
                     <span class="nav-label"><span class="icon icon-users" aria-hidden="true"></span>Contribute</span>
                     <a href="/places/new">Add a place</a>
+                    <a href="{{ url_for('places.my_places') }}"{% if request.path == url_for('places.my_places') %} aria-current="page"{% endif %}>My places</a>
                     <a href="/submissions/new">Submit a memory</a>
                     <a href="/submissions/mine">My submissions</a>
                   </div>

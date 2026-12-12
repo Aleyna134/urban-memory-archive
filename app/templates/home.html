@@ -59,6 +59,7 @@
   {% if current_user %}
     <ul class="link-cards">
       <li><span class="icon-tile"><span class="icon icon-plus" aria-hidden="true"></span></span><span><a href="/places/new">Add a place</a> that is missing from the archive</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
+      <li><span class="icon-tile"><span class="icon icon-pin" aria-hidden="true"></span></span><span><a href="{{ url_for('places.my_places') }}">My places</a>: places you added and whether a curator has approved them</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
       <li><span class="icon-tile"><span class="icon icon-image" aria-hidden="true"></span></span><span><a href="/submissions/new">Submit a memory or source</a> for a place</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
       <li><span class="icon-tile"><span class="icon icon-file" aria-hidden="true"></span></span><span><a href="/submissions/mine">See your submissions</a> and what curators decided</span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
     </ul>

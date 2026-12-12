@@ -21,6 +21,7 @@
   </div>
 
   <div class="period-mode" data-mode="exact">
+    <span class="icon icon-calendar period-mode-icon" aria-hidden="true"></span>
     <label>From <input type="date" name="{{ prefix }}start" value="{{ v.get('start') or '' }}"></label>
     <label>Until <input type="date" name="{{ prefix }}end" value="{{ v.get('end') or '' }}" data-end-field></label>
     <label class="inline"><input type="checkbox" name="{{ prefix }}exact_ongoing" value="1" data-ongoing {{ "checked" if v.get("exact_ongoing") }}> Still open</label>
@@ -28,6 +29,7 @@
   </div>
 
   <div class="period-mode" data-mode="uncertain">
+    <span class="icon icon-calendar period-mode-icon" aria-hidden="true"></span>
     <div class="window">
       <span class="window-label">Started</span>
       <label>no earlier than <input type="date" name="{{ prefix }}start_earliest" value="{{ v.get('start_earliest') or '' }}"></label>
@@ -43,6 +45,7 @@
   </div>
 
   <div class="period-mode" data-mode="unknown">
+    <span class="icon icon-info period-mode-icon" aria-hidden="true"></span>
     <p class="hint">Nothing is recorded about when this started or ended.</p>
   </div>
 </fieldset>

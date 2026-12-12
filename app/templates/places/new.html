@@ -14,9 +14,15 @@
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
 
-<form class="stacked" method="post">
-  <section class="panel">
-    <h2>The place</h2>
+<form class="place-form" method="post">
+  <section class="panel form-panel">
+    <header class="form-panel-head">
+      <span class="icon-tile"><span class="icon icon-store" aria-hidden="true"></span></span>
+      <div>
+        <h2>The place</h2>
+        <p class="form-panel-note">What it was and when it existed.</p>
+      </div>
+    </header>
     <label>Description (optional)
       <textarea name="description">{{ form.get('description', '') }}</textarea>
     </label>
@@ -27,25 +33,47 @@
     </label>
   </section>
 
-  <section class="panel">
-    <h2>First name</h2>
+  <section class="panel form-panel">
+    <header class="form-panel-head">
+      <span class="icon-tile"><span class="icon icon-tag" aria-hidden="true"></span></span>
+      <div>
+        <h2>First name</h2>
+        <p class="form-panel-note">The name the place was known by.</p>
+      </div>
+    </header>
     {{ name_fields(form) }}
     {{ period_fields("When was this name in use?", period_values.get("name_"), prefix="name_") }}
   </section>
 
-  <section class="panel">
-    <h2>Address</h2>
-    {{ address_fields(form, neighbourhoods) }}
-    {{ period_fields("When was the place at this address?", period_values.get("address_"), prefix="address_") }}
+  <section class="panel form-panel form-panel-wide">
+    <header class="form-panel-head">
+      <span class="icon-tile"><span class="icon icon-pin" aria-hidden="true"></span></span>
+      <div>
+        <h2>Address</h2>
+        <p class="form-panel-note">Where the place stood.</p>
+      </div>
+    </header>
+    <div class="address-layout">
+      {{ address_fields(form, neighbourhoods) }}
+      {{ period_fields("When was the place at this address?", period_values.get("address_"), prefix="address_") }}
+    </div>
   </section>
 
-  <section class="panel">
-    <h2>Type</h2>
-    {{ type_fields(form, place_types) }}
-    {{ period_fields("When did the place have this type?", period_values.get("type_"), prefix="type_") }}
+  <section class="panel form-panel form-panel-wide">
+    <header class="form-panel-head">
+      <span class="icon-tile"><span class="icon icon-grid" aria-hidden="true"></span></span>
+      <div>
+        <h2>Type</h2>
+        <p class="form-panel-note">What kind of place it was.</p>
+      </div>
+    </header>
+    <div class="type-layout">
+      {{ type_fields(form, place_types) }}
+      {{ period_fields("When did the place have this type?", period_values.get("type_"), prefix="type_") }}
+    </div>
   </section>
 
-  <div class="actions form-actions"><button>Add the place</button></div>
+  <div class="actions place-form-actions"><button><span class="icon icon-plus" aria-hidden="true"></span>Add the place</button></div>
 </form>
 {% endblock %}
 {% block scripts %}
