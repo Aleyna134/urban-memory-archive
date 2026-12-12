@@ -1,8 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ submission.title }}{% endblock %}
 {% block content %}
-<h1>{{ submission.title }}</h1>
-<p class="muted">
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-quote" aria-hidden="true"></span></span>
+  <h1>{{ submission.title }}</h1>
+</div>
+<p class="muted byline">
   {{ kinds[submission.kind] }} submitted by {{ submission.submitter_username }}
   on {{ submission.submitted_at.strftime("%Y-%m-%d %H:%M") }}
   <span class="badge badge-{{ submission.status }}">{{ submission.status }}</span>

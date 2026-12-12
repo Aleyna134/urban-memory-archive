@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Not allowed{% endblock %}
 {% block content %}
-<h1>Not allowed</h1>
-<p>Your role does not give access to this page.</p>
-<p><a href="/">Back to the start page</a></p>
+<section class="panel message-page">
+  <img class="message-art" src="{{ url_for('static', filename='img/empty-results.webp') }}" alt="" aria-hidden="true" width="560" height="438">
+  <h1>Not allowed</h1>
+  <p>Your role does not give access to this page.</p>
+  <p><a class="button" href="/">Back to the start page</a></p>
+</section>
 {% endblock %}

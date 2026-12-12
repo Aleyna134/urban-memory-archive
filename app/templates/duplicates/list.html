@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Duplicate candidates{% endblock %}
 {% block content %}
-<h1>Duplicate candidates</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-copy" aria-hidden="true"></span></span>
+  <h1>Duplicate candidates</h1>
+</div>
 <p class="lead">
   Two places are candidates when a name of one resembles a name of the other
   (trigram similarity) and they lie within the chosen distance of each other.
@@ -11,7 +14,7 @@
 
 {% for problem in problems %}<p class="form-error">{{ problem }}</p>{% endfor %}
 
-<form class="filters" method="get">
+<form class="filters filter-bar" method="get">
   <label>Minimum similarity ({{ lowest_similarity }} to 1)
     <input type="number" name="min_similarity" value="{{ min_similarity }}" min="{{ lowest_similarity }}" max="1" step="0.05">
   </label>
@@ -47,7 +50,7 @@
       </td>
       <td class="num">{{ "%.2f"|format(row.similarity) }}</td>
       <td class="num">{{ row.distance_km|distance }}</td>
-      <td><a href="/duplicates/{{ row.place_a_id }}/{{ row.place_b_id }}">Compare</a></td>
+      <td><a class="button small secondary" href="/duplicates/{{ row.place_a_id }}/{{ row.place_b_id }}">Compare</a></td>
     </tr>
     {% endfor %}
   </tbody>

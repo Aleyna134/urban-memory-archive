@@ -6,12 +6,15 @@
   {% if kind == "addresses" %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endif %}
 {% endblock %}
 {% block content %}
-<p><a href="{{ url_for('places.edit_place', place_id=place_id) }}">Back to the place</a></p>
-<h1>Edit {{ spec.label }}</h1>
+<p class="back-link"><a href="{{ url_for('places.edit_place', place_id=place_id) }}"><span class="icon icon-chevron-left" aria-hidden="true"></span>Back to the place</a></p>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-pencil" aria-hidden="true"></span></span>
+  <h1>Edit {{ spec.label }}</h1>
+</div>
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
 
-<form class="stacked" method="post">
+<form class="stacked panel" method="post">
   {% if kind == "names" %}
     {{ name_fields(form or row) }}
   {% elif kind == "addresses" %}

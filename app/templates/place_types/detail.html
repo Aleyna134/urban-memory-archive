@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{{ place_type.name }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('place_types.list_types') }}">All place types</a></p>
-<h1>{{ place_type.name }}
-  {% if place_type.is_active %}<span class="badge badge-active">active</span>
-  {% else %}<span class="badge badge-inactive">inactive</span>{% endif %}
-</h1>
+<p class="back-link"><a href="{{ url_for('place_types.list_types') }}"><span class="icon icon-chevron-left" aria-hidden="true"></span>All place types</a></p>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-tag" aria-hidden="true"></span></span>
+  <h1>{{ place_type.name }}
+    {% if place_type.is_active %}<span class="badge badge-active">active</span>
+    {% else %}<span class="badge badge-inactive">inactive</span>{% endif %}
+  </h1>
+</div>
 <p class="lead">Code: <code>{{ place_type.code }}</code>. The code is fixed because it names the type's detail table.</p>
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
@@ -26,7 +29,7 @@
     <form method="post" action="{{ url_for('place_types.set_active', place_type_id=place_type.place_type_id) }}">
       {% if place_type.is_active %}
         <input type="hidden" name="is_active" value="no">
-        <button class="secondary">Deactivate</button>
+        <button class="secondary danger">Deactivate</button>
       {% else %}
         <input type="hidden" name="is_active" value="yes">
         <button class="secondary">Activate</button>
@@ -62,10 +65,11 @@
 </table>
 </div>
 
+<section class="panel">
 <h2>Add a field</h2>
 <p class="hint">Adding a field adds a real column to this type's detail table.</p>
 {% if available %}
-<form class="inline" method="post" action="{{ url_for('place_types.add_field', place_type_id=place_type.place_type_id) }}">
+<form class="filters" method="post" action="{{ url_for('place_types.add_field', place_type_id=place_type.place_type_id) }}">
   <label>Field
     <select name="field_id" required>
       {% for field in available %}
@@ -78,4 +82,5 @@
 {% else %}
 <p class="empty">Every field in the catalog has been added to this type.</p>
 {% endif %}
+</section>
 {% endblock %}

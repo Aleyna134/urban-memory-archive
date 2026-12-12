@@ -13,11 +13,14 @@
   </form>
 {% endmacro %}
 {% block content %}
-<h1>Edit {{ title }}
-  <span class="badge badge-{{ place.status }}">{{ place.status }}</span>
-  <span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>
-</h1>
-<p><a href="/places/{{ place.place_id }}">View the public page</a> · <a href="{{ url_for('places.my_places') }}">My places</a></p>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-pencil" aria-hidden="true"></span></span>
+  <h1>Edit {{ title }}
+    <span class="badge badge-{{ place.status }}">{{ place.status }}</span>
+    <span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>
+  </h1>
+</div>
+<p class="page-links"><a href="/places/{{ place.place_id }}">View the public page</a> · <a href="{{ url_for('places.my_places') }}">My places</a></p>
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
 

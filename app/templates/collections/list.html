@@ -1,12 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Collections{% endblock %}
 {% block content %}
-<h1>Collections</h1>
-<p class="lead">Places gathered by the curators around a theme.</p>
+<section class="page-intro">
+  <div>
+    <div class="page-head">
+      <span class="icon-tile"><span class="icon icon-layers" aria-hidden="true"></span></span>
+      <h1>Collections</h1>
+    </div>
+    <p class="lead">Places gathered by the curators around a theme.</p>
+  </div>
+  <img class="page-intro-art" src="{{ url_for('static', filename='img/contribute-panel.webp') }}" alt="" aria-hidden="true" width="420" height="299">
+</section>
 
 <div class="cards">
   {% for collection in collections %}
-  <div class="card">
+  <div class="card collection-card">
     <h2><a href="/collections/{{ collection.collection_id }}">{{ collection.title }}</a></h2>
     {% if collection.description %}<p>{{ collection.description }}</p>{% endif %}
     <p class="muted">{{ collection.public_place_count }} {{ "place" if collection.public_place_count == 1 else "places" }}
@@ -17,13 +25,15 @@
   {% endfor %}
 </div>
 
-<h2>Reports</h2>
-<ul>
-  {% for view in report_views if view.is_published %}
-  <li><a href="/collections/reports/{{ view.view_code }}">{{ view.title }}</a>
-    <span class="muted">(as of {{ view.last_refreshed_at.strftime("%Y-%m-%d %H:%M") }})</span></li>
-  {% else %}
-  <li class="empty">No report is published.</li>
-  {% endfor %}
-</ul>
+<section class="panel">
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-chart" aria-hidden="true"></span></span>Reports</h2>
+  <ul class="link-list">
+    {% for view in report_views if view.is_published %}
+    <li><span class="icon-tile"><span class="icon icon-file" aria-hidden="true"></span></span><span><a href="/collections/reports/{{ view.view_code }}">{{ view.title }}</a>
+      <span class="muted">(as of {{ view.last_refreshed_at.strftime("%Y-%m-%d %H:%M") }})</span></span><span class="icon icon-chevron-right" aria-hidden="true"></span></li>
+    {% else %}
+    <li class="empty">No report is published.</li>
+    {% endfor %}
+  </ul>
+</section>
 {% endblock %}

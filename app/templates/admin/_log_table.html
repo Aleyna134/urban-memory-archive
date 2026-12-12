@@ -7,9 +7,9 @@
   <tbody>
     {% for entry in entries %}
     <tr>
-      <td>{{ entry.logged_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td class="nowrap">{{ entry.logged_at.strftime("%Y-%m-%d %H:%M") }}</td>
       <td>{{ entry.actor_username or "" }}</td>
-      <td>{{ entry.action }}</td>
+      <td class="ident">{{ entry.action }}</td>
       <td>{{ entry.target_kind }}{% if entry.target_id is not none %} #{{ entry.target_id }}{% endif %}</td>
       <td>{{ entry.note or "" }}</td>
     </tr>

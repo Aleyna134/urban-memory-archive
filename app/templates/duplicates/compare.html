@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Compare places{% endblock %}
 {% block content %}
-<h1>Compare places</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-copy" aria-hidden="true"></span></span>
+  <h1>Compare places</h1>
+</div>
 <p class="lead">
   Name similarity {% if pair.similarity is not none %}{{ "%.2f"|format(pair.similarity) }}{% else %}unknown{% endif %},
   distance {{ pair.distance_km|distance }}.
@@ -19,23 +22,24 @@
   {% endfor %}
 {% endif %}
 
-<div class="columns">
+<div class="columns compare">
   {% for side in sides %}
   {% set history = histories[side.place_id] %}
+  {% set other = sides[1] if loop.first else sides[0] %}
   <section class="panel">
     <h2>
       <a href="/places/{{ side.place_id }}">{{ side.current_name or "Place " ~ side.place_id }}</a>
       <span class="badge badge-{{ side.status }}">{{ side.status }}</span>
       <span class="badge badge-{{ side.review_status }}">{{ side.review_status }}</span>
     </h2>
-    <dl>
-      <dt>Type</dt><dd>{{ side.type_name or "none" }}</dd>
+    <dl class="place-meta">
+      <dt>Type</dt><dd{% if side.type_name != other.type_name %} class="differs"{% endif %}>{{ side.type_name or "none" }}</dd>
       <dt>Address</dt>
-      <dd>
+      <dd{% if (side.address_text, side.neighbourhood_name) != (other.address_text, other.neighbourhood_name) %} class="differs"{% endif %}>
         {{ side.address_text or "no street address" }}{% if side.neighbourhood_name %}, {{ side.neighbourhood_name }}, {{ side.district }}{% endif %}
       </dd>
-      <dt>Lifetime</dt><dd>{{ side|period }}</dd>
-      <dt>Description</dt><dd>{{ side.description or "none" }}</dd>
+      <dt>Lifetime</dt><dd{% if side|period != other|period %} class="differs"{% endif %}>{{ side|period }}</dd>
+      <dt>Description</dt><dd{% if side.description != other.description %} class="differs"{% endif %}>{{ side.description or "none" }}</dd>
       <dt>Records</dt>
       <dd>
         {{ side.name_count }} name{{ "" if side.name_count == 1 else "s" }},
@@ -49,7 +53,7 @@
     </dl>
 
     <h3>Names</h3>
-    <ul>
+    <ul class="history-list">
       {% for name in history.names %}
         <li>{{ name.name }}
           {% if not name.is_primary %}<span class="badge badge-alias">alias</span>{% endif %}
@@ -57,14 +61,14 @@
       {% else %}<li class="muted">none</li>{% endfor %}
     </ul>
     <h3>Addresses</h3>
-    <ul>
+    <ul class="history-list">
       {% for address in history.addresses %}
         <li>{{ address.address_text or "no street address" }}, {{ address.neighbourhood_name }}, {{ address.district }}
           <span class="muted">{{ address|period }}</span></li>
       {% else %}<li class="muted">none</li>{% endfor %}
     </ul>
     <h3>Types</h3>
-    <ul>
+    <ul class="history-list">
       {% for type in history.types %}
         <li>{{ type.type_name }} <span class="muted">{{ type|period }}</span></li>
       {% else %}<li class="muted">none</li>{% endfor %}
@@ -76,12 +80,12 @@
 {% if can_merge %}
 {% set a = sides[0] %}{% set b = sides[1] %}
 <h2>Decide</h2>
-<p class="hint">
+<p class="hint callout"><span class="icon icon-info" aria-hidden="true"></span><span>
   Merging moves the source place's names, addresses, types, submissions and collection entries to the
   target. Rows that conflict with the target's are trimmed or dropped, the source's page address
-  redirects to the target, and a snapshot of the source is kept in the merge history.
+  redirects to the target, and a snapshot of the source is kept in the merge history.</span>
 </p>
-<div class="columns">
+<div class="columns decide">
   {% for source, target in [(a, b), (b, a)] %}
   <form class="stacked panel" method="post" action="/merges">
     <h3>Merge {{ source.current_name }} into {{ target.current_name }}</h3>
@@ -94,7 +98,7 @@
   </form>
   {% endfor %}
 </div>
-<form method="post" action="/duplicates/{{ a.place_id }}/{{ b.place_id }}/dismiss">
+<form class="dismiss" method="post" action="/duplicates/{{ a.place_id }}/{{ b.place_id }}/dismiss">
   <button class="secondary">Not duplicates</button>
 </form>
 {% endif %}

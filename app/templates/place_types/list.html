@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Place types{% endblock %}
 {% block content %}
-<h1>Place types</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-tag" aria-hidden="true"></span></span>
+  <h1>Place types</h1>
+</div>
 
 <div class="table-wrap">
 <table>
@@ -19,7 +22,7 @@
       </td>
       <td class="num">{{ type.place_count }}</td>
       <td class="num">{{ type.field_count }}</td>
-      <td><a href="{{ url_for('place_types.show_type', place_type_id=type.place_type_id) }}">Open</a></td>
+      <td><a href="{{ url_for('place_types.show_type', place_type_id=type.place_type_id) }}" class="button small secondary">Open</a></td>
     </tr>
     {% else %}
     <tr><td colspan="6" class="empty">There are no place types yet.</td></tr>
@@ -28,6 +31,7 @@
 </table>
 </div>
 
+<section class="panel narrow-panel">
 <h2>Add a place type</h2>
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
 <form class="stacked" method="post" action="{{ url_for('place_types.add_type') }}">
@@ -40,4 +44,5 @@
   </label>
   <div class="actions"><button>Add type</button></div>
 </form>
+</section>
 {% endblock %}

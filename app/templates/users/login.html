@@ -1,18 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<h1>Log in</h1>
-<form class="stacked" method="post">
-  <input type="hidden" name="next" value="{{ next }}">
-  <label>Username or e-mail
-    <input type="text" name="login" value="{{ form.get('login', '') }}" required autofocus autocomplete="username">
-  </label>
-  <label>Password
-    <input type="password" name="password" required autocomplete="current-password">
-  </label>
-  <div class="actions">
-    <button>Log in</button>
-    <a href="{{ url_for('users.register') }}">Create an account</a>
+<section class="panel auth-card">
+  <img class="auth-art" src="{{ url_for('static', filename='img/leaves-corner.webp') }}" alt="" aria-hidden="true" width="600" height="330">
+  <div class="page-head">
+    <span class="icon-tile"><span class="icon icon-login" aria-hidden="true"></span></span>
+    <h1>Log in</h1>
   </div>
-</form>
+  <form class="stacked" method="post">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Username or e-mail
+      <input type="text" name="login" value="{{ form.get('login', '') }}" required autofocus autocomplete="username">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <div class="actions">
+      <button>Log in</button>
+      <a href="{{ url_for('users.register') }}">Create an account</a>
+    </div>
+  </form>
+</section>
 {% endblock %}

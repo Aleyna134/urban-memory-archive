@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Submit a memory{% endblock %}
 {% block content %}
-<h1>Submit a memory or source</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-image" aria-hidden="true"></span></span>
+  <h1>Submit a memory or source</h1>
+</div>
 <p class="lead">Share a memory, an oral account, a photo, a document or a newspaper clipping about places in the archive. A curator reviews it before it is public.</p>
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
 
-<form class="stacked" method="post" enctype="multipart/form-data">
+<form class="stacked panel" method="post" enctype="multipart/form-data">
   <label>Kind
     <select name="kind" required>
       {% for value, label in kinds.items() %}
@@ -27,7 +30,7 @@
 
   <fieldset>
     <legend>When does it date from? (optional)</legend>
-    <div class="actions">
+    <div class="date-range">
       <label>Earliest
         <input type="date" name="source_date_earliest" value="{{ form.get('source_date_earliest', '') }}">
       </label>

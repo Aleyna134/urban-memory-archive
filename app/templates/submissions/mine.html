@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% block title %}My submissions{% endblock %}
 {% block content %}
-<h1>My submissions</h1>
-<p class="lead">Memories and sources you submitted. A curator reviews each one before it is public.</p>
-<p><a class="button" href="{{ url_for('submissions.new_submission') }}">Submit a memory</a></p>
+<section class="page-intro">
+  <div>
+    <div class="page-head">
+      <span class="icon-tile"><span class="icon icon-file" aria-hidden="true"></span></span>
+      <h1>My submissions</h1>
+    </div>
+    <p class="lead">Memories and sources you submitted. A curator reviews each one before it is public.</p>
+  </div>
+  <a class="button" href="{{ url_for('submissions.new_submission') }}"><span class="icon icon-plus" aria-hidden="true"></span>Submit a memory</a>
+</section>
 
 <div class="table-wrap">
 <table>

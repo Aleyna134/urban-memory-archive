@@ -6,7 +6,10 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 {% endblock %}
 {% block content %}
-<h1>Add a place</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-plus" aria-hidden="true"></span></span>
+  <h1>Add a place</h1>
+</div>
 <p class="lead">Describe a place that closed, moved or changed. A curator reviews it before it becomes public. More names, addresses and types can be added afterwards.</p>
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
@@ -42,7 +45,7 @@
     {{ period_fields("When did the place have this type?", period_values.get("type_"), prefix="type_") }}
   </section>
 
-  <div class="actions"><button>Add the place</button></div>
+  <div class="actions form-actions"><button>Add the place</button></div>
 </form>
 {% endblock %}
 {% block scripts %}

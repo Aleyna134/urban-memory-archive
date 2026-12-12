@@ -2,7 +2,10 @@
 {% from "admin/_log_table.html" import log_table %}
 {% block title %}Log partitions{% endblock %}
 {% block content %}
-<h1>Moderation log partitions</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-database" aria-hidden="true"></span></span>
+  <h1>Moderation log partitions</h1>
+</div>
 <p class="lead">The moderation log is partitioned by year. Detaching a past year moves it out of the live
   log into an archive table, which stays readable here.</p>
 
@@ -15,17 +18,17 @@
     {% for part in partitions %}
     <tr>
       <td>{{ part.log_year }}</td>
-      <td>{{ part.table_name }}</td>
+      <td class="ident">{{ part.table_name }}</td>
       <td><span class="badge {{ 'badge-active' if part.state == 'attached' else 'badge-alias' }}">{{ part.state }}</span></td>
       <td>{{ part.detached_at.strftime("%Y-%m-%d %H:%M") if part.detached_at else "" }}</td>
       <td class="num">{{ part.row_count }}</td>
       <td>
         {% if part.state == "attached" %}
         <form class="inline" method="post" action="{{ url_for('admin.detach_partition', year=part.log_year) }}">
-          <button class="small secondary">Detach and archive</button>
+          <button class="small danger">Detach and archive</button>
         </form>
         {% else %}
-        <a href="{{ url_for('admin.archive', year=part.log_year) }}">Read archive</a>
+        <a class="button small secondary" href="{{ url_for('admin.archive', year=part.log_year) }}">Read archive</a>
         {% endif %}
       </td>
     </tr>
@@ -36,7 +39,7 @@
 </table>
 </div>
 
-<form class="inline" method="post" action="{{ url_for('admin.create_partition') }}">
+<form class="filters filter-bar" method="post" action="{{ url_for('admin.create_partition') }}">
   <label>Create partition for year
     <input type="number" name="year" value="{{ next_year if next_year is not none else '' }}" min="2000" max="2100" required>
   </label>
@@ -44,7 +47,7 @@
 </form>
 
 <h2>Live log</h2>
-<form class="filters" method="get">
+<form class="filters filter-bar" method="get">
   <label>Year
     <input type="text" name="year" value="{{ log_year }}" inputmode="numeric" placeholder="All years">
   </label>

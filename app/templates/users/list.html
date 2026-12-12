@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Users{% endblock %}
 {% block content %}
-<h1>Users</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-users" aria-hidden="true"></span></span>
+  <h1>Users</h1>
+</div>
 
-<form class="filters" method="get">
+<form class="filters filter-bar" method="get">
   <label>Username or e-mail contains
     <input type="search" name="search" value="{{ filters.search or '' }}">
   </label>
@@ -33,7 +36,7 @@
   <tbody>
     {% for user in users %}
     <tr>
-      <td>{{ user.username }}</td>
+      <td><strong>{{ user.username }}</strong></td>
       <td>{{ user.email }}</td>
       <td>{{ user.created_at.strftime("%Y-%m-%d") }}</td>
       <td>
@@ -51,7 +54,7 @@
           {% if user.is_active %}
             <span class="badge badge-active">active</span>
             <input type="hidden" name="is_active" value="no">
-            <button class="small secondary">Deactivate</button>
+            <button class="small danger">Deactivate</button>
           {% else %}
             <span class="badge badge-inactive">inactive</span>
             <input type="hidden" name="is_active" value="yes">
@@ -66,5 +69,5 @@
   </tbody>
 </table>
 </div>
-<p class="hint">Every role change is written to the moderation log. The last active admin cannot be demoted or deactivated.</p>
+<p class="hint callout"><span class="icon icon-info" aria-hidden="true"></span><span>Every role change is written to the moderation log. The last active admin cannot be demoted or deactivated.</span></p>
 {% endblock %}

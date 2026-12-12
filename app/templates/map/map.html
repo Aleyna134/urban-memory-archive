@@ -4,12 +4,20 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 {% endblock %}
 {% block content %}
-<h1>Map of places by year</h1>
-<p class="lead">Choose a year to see which places existed then. A place whose dates are uncertain is shown as possibly active.</p>
+<section class="page-intro">
+  <div>
+    <div class="page-head">
+      <span class="icon-tile"><span class="icon icon-map" aria-hidden="true"></span></span>
+      <h1>Map of places by year</h1>
+    </div>
+    <p class="lead">Choose a year to see which places existed then. A place whose dates are uncertain is shown as possibly active.</p>
+  </div>
+  <img class="page-intro-art" src="{{ url_for('static', filename='img/map-compass.webp') }}" alt="" aria-hidden="true" width="480" height="305">
+</section>
 
-<form class="filters map-controls" method="get" action="{{ url_for('map.map_page') }}" data-map-controls
+<form class="filters map-controls panel" method="get" action="{{ url_for('map.map_page') }}" data-map-controls
       data-api="/api/map" data-min-year="{{ years.min_year }}" data-max-year="{{ years.max_year }}">
-  <label>Year
+  <label class="year-range">Year
     <input type="range" min="{{ years.min_year }}" max="{{ years.max_year }}" value="{{ year }}" data-year-slider>
   </label>
   <div class="year-stepper">
@@ -30,14 +38,15 @@
   <button data-show-button>Show</button>
 </form>
 
-<ul class="map-legend" aria-label="Legend">
-  <li><span class="marker-sample marker-confirmed"></span> Confirmed: the place certainly existed that year</li>
-  <li><span class="marker-sample marker-possible"></span> Possibly active: it may have existed that year</li>
-</ul>
-
-<p class="map-summary" aria-live="polite" data-summary>
-  {{ summary.confirmed }} confirmed, {{ summary.possible }} possibly active in {{ year }}
-</p>
+<div class="map-bar">
+  <p class="map-summary" aria-live="polite" data-summary>
+    {{ summary.confirmed }} confirmed, {{ summary.possible }} possibly active in {{ year }}
+  </p>
+  <ul class="map-legend" aria-label="Legend">
+    <li class="legend-confirmed"><span class="marker-sample marker-confirmed"></span> Confirmed: the place certainly existed that year</li>
+    <li class="legend-possible"><span class="marker-sample marker-possible"></span> Possibly active: it may have existed that year</li>
+  </ul>
+</div>
 
 <div id="place-map" class="year-map" role="region" aria-label="Map of places active in the chosen year"></div>
 

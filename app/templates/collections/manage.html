@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Manage collections{% endblock %}
 {% block content %}
-<h1>Manage collections</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-layers" aria-hidden="true"></span></span>
+  <h1>Manage collections</h1>
+</div>
 
 <div class="table-wrap">
 <table>
@@ -31,7 +34,7 @@
 </div>
 
 <h2>New collection</h2>
-<form class="stacked" method="post">
+<form class="stacked panel" method="post">
   <label>Title
     <input type="text" name="title" value="{{ form.get('title', '') }}" required>
   </label>

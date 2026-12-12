@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Not found{% endblock %}
 {% block content %}
-<h1>Not found</h1>
-<p>There is nothing at this address.</p>
-<p><a href="/">Back to the start page</a></p>
+<section class="panel message-page">
+  <img class="message-art" src="{{ url_for('static', filename='img/empty-results.webp') }}" alt="" aria-hidden="true" width="560" height="438">
+  <h1>Not found</h1>
+  <p>There is nothing at this address.</p>
+  <p><a class="button" href="/">Back to the start page</a></p>
+</section>
 {% endblock %}

@@ -1,25 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Merge #{{ merge.merge_id }}{% endblock %}
 {% block content %}
-<h1>Merge #{{ merge.merge_id }}</h1>
-<dl>
-  <dt>Merged</dt><dd>{{ merge.merged_at.strftime("%Y-%m-%d %H:%M") }} by {{ merge.merged_by_username }}</dd>
-  <dt>Source</dt>
-  <dd>
-    <a href="/places/{{ merge.source_place_id }}">{{ merge.source_name or "unnamed place" }}</a>
-    (#{{ merge.source_place_id }}), now redirects to the target
-  </dd>
-  <dt>Target</dt>
-  <dd>
-    {% if merge.target_name %}
-      <a href="/places/{{ merge.target_place_id }}">{{ merge.target_name }}</a> (#{{ merge.target_place_id }})
-    {% else %}
-      place #{{ merge.target_place_id }}, merged since into
-      <a href="/places/{{ merge.target_merged_into_id }}">place #{{ merge.target_merged_into_id }}</a>
-    {% endif %}
-  </dd>
-  <dt>Note</dt><dd>{{ merge.note or "none" }}</dd>
-</dl>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-merge" aria-hidden="true"></span></span>
+  <h1>Merge #{{ merge.merge_id }}</h1>
+</div>
+<section class="panel">
+  <dl class="place-meta">
+    <dt>Merged</dt><dd>{{ merge.merged_at.strftime("%Y-%m-%d %H:%M") }} by {{ merge.merged_by_username }}</dd>
+    <dt>Source</dt>
+    <dd>
+      <a href="/places/{{ merge.source_place_id }}">{{ merge.source_name or "unnamed place" }}</a>
+      (#{{ merge.source_place_id }}), now redirects to the target
+    </dd>
+    <dt>Target</dt>
+    <dd>
+      {% if merge.target_name %}
+        <a href="/places/{{ merge.target_place_id }}">{{ merge.target_name }}</a> (#{{ merge.target_place_id }})
+      {% else %}
+        place #{{ merge.target_place_id }}, merged since into
+        <a href="/places/{{ merge.target_merged_into_id }}">place #{{ merge.target_merged_into_id }}</a>
+      {% endif %}
+    </dd>
+    <dt>Note</dt><dd>{{ merge.note or "none" }}</dd>
+  </dl>
+</section>
 
 <h2>What happened to the source's records</h2>
 {% if outcome %}
@@ -48,31 +53,33 @@
 {% endif %}
 
 <h2>Other records in the snapshot</h2>
-<dl>
-  <dt>Submissions</dt>
-  <dd>
-    {% for submission_id in snapshot.submission_ids %}
-      <a href="/submissions/{{ submission_id }}">#{{ submission_id }}</a>{{ ", " if not loop.last }}
-    {% else %}none{% endfor %}
-  </dd>
-  <dt>Collections</dt>
-  <dd>
-    {% for entry in snapshot.collections %}
-      <a href="/collections/{{ entry.collection_id }}">collection #{{ entry.collection_id }}</a>{{ ", " if not loop.last }}
-    {% else %}none{% endfor %}
-  </dd>
-  <dt>Not-duplicate decisions</dt>
-  <dd>
-    {% for entry in snapshot.dismissals %}
-      places #{{ entry.place_a_id }} and #{{ entry.place_b_id }}{{ "; " if not loop.last }}
-    {% else %}none{% endfor %}
-  </dd>
-  <dt>Type-specific details</dt>
-  <dd>
-    {% for table, values in snapshot.details.items() %}
-      <strong>{{ table.replace("_", " ") }}</strong>:
-      {% for key, value in values.items() %}{{ key.replace("_", " ") }} {{ value if value is not none else "unknown" }}{{ ", " if not loop.last }}{% endfor %}<br>
-    {% else %}none{% endfor %}
-  </dd>
-</dl>
+<section class="panel">
+  <dl class="place-meta">
+    <dt>Submissions</dt>
+    <dd>
+      {% for submission_id in snapshot.submission_ids %}
+        <a href="/submissions/{{ submission_id }}">#{{ submission_id }}</a>{{ ", " if not loop.last }}
+      {% else %}none{% endfor %}
+    </dd>
+    <dt>Collections</dt>
+    <dd>
+      {% for entry in snapshot.collections %}
+        <a href="/collections/{{ entry.collection_id }}">collection #{{ entry.collection_id }}</a>{{ ", " if not loop.last }}
+      {% else %}none{% endfor %}
+    </dd>
+    <dt>Not-duplicate decisions</dt>
+    <dd>
+      {% for entry in snapshot.dismissals %}
+        places #{{ entry.place_a_id }} and #{{ entry.place_b_id }}{{ "; " if not loop.last }}
+      {% else %}none{% endfor %}
+    </dd>
+    <dt>Type-specific details</dt>
+    <dd>
+      {% for table, values in snapshot.details.items() %}
+        <strong>{{ table.replace("_", " ") }}</strong>:
+        {% for key, value in values.items() %}{{ key.replace("_", " ") }} {{ value if value is not none else "unknown" }}{{ ", " if not loop.last }}{% endfor %}<br>
+      {% else %}none{% endfor %}
+    </dd>
+  </dl>
+</section>
 {% endblock %}

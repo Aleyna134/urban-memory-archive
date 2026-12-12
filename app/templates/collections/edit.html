@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Edit {{ collection.title }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('collections.manage_collections') }}">All collections</a></p>
-<h1>Edit collection</h1>
-<p>
+<p class="back-link"><a href="{{ url_for('collections.manage_collections') }}"><span class="icon icon-chevron-left" aria-hidden="true"></span>All collections</a></p>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-layers" aria-hidden="true"></span></span>
+  <h1>Edit collection</h1>
+</div>
+<p class="page-links">
   {% if collection.is_published %}<span class="badge badge-published">published</span>{% else %}<span class="badge badge-pending">not published</span>{% endif %}
   <a href="/collections/{{ collection.collection_id }}">View the page</a>
 </p>
 
 {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
 
-<form class="stacked" method="post" action="{{ url_for('collections.edit_collection', collection_id=collection.collection_id) }}">
+<form class="stacked panel" method="post" action="{{ url_for('collections.edit_collection', collection_id=collection.collection_id) }}">
   <label>Title
     <input type="text" name="title" value="{{ form.get('title', collection.title) }}" required>
   </label>
@@ -52,7 +55,7 @@
 </div>
 
 <h2>Add places</h2>
-<form class="stacked" method="post" action="{{ url_for('collections.add_places', collection_id=collection.collection_id) }}">
+<form class="stacked panel" method="post" action="{{ url_for('collections.add_places', collection_id=collection.collection_id) }}">
   <fieldset class="place-picker" data-search-url="/api/places/search">
     <legend>Places to add</legend>
     <ul class="chosen-places" id="chosen-places">

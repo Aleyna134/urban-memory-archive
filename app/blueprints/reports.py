@@ -16,7 +16,7 @@ CHART_WIDTH = 760
 CHART_HEIGHT = 340
 CHART_MARGIN = {"left": 44, "right": 16, "top": 14, "bottom": 34}
 MAX_Y_TICKS = 6
-SERIES_COLOURS = ["#1d5fa8", "#b45309", "#1d6b3a", "#9b1c1c", "#6d28d9", "#0f766e", "#be185d", "#4b5563"]
+SERIES_COLOURS = ["#b4532a", "#23607a", "#56693a", "#c08a1e", "#8a3b5c", "#4d6a8f", "#6b4a2f", "#c2607a"]
 
 
 def _chosen_neighbourhood(neighbourhoods: list[dict]) -> dict | None:

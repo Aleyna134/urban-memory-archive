@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ view.title }}{% endblock %}
 {% block content %}
-<p><a href="/collections">Collections and reports</a></p>
-<h1>{{ view.title }}</h1>
-<p class="muted">Computed {{ view.last_refreshed_at.strftime("%Y-%m-%d %H:%M") }}. Places approved since then appear after the next refresh.</p>
+<p class="back-link"><a href="/collections"><span class="icon icon-chevron-left" aria-hidden="true"></span>Collections and reports</a></p>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-chart" aria-hidden="true"></span></span>
+  <h1>{{ view.title }}</h1>
+</div>
+<p class="muted byline">Computed {{ view.last_refreshed_at.strftime("%Y-%m-%d %H:%M") }}. Places approved since then appear after the next refresh.</p>
 
 <div class="table-wrap">
 <table>
@@ -16,7 +19,7 @@
     {% for row in rows %}
     <tr>{% for value in row.values() %}<td>{{ "" if value is none else value }}</td>{% endfor %}</tr>
     {% else %}
-    <tr><td class="empty">The report has no rows.</td></tr>
+    <tr><td class="empty empty-state"><div class="empty-state-body">The report has no rows.</div></td></tr>
     {% endfor %}
   </tbody>
 </table>

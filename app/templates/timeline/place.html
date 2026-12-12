@@ -9,12 +9,15 @@
 <p class="notice">Place #{{ arrived_from }} was merged into this record.</p>
 {% endif %}
 
-<h1>
-  {{ title }}
-  {% if place.review_status != "approved" %}
-    <span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>
-  {% endif %}
-</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-store" aria-hidden="true"></span></span>
+  <h1>
+    {{ title }}
+    {% if place.review_status != "approved" %}
+      <span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>
+    {% endif %}
+  </h1>
+</div>
 {% if place.review_status == "pending" %}
 <p class="notice">This place awaits review by a curator and is not yet public.</p>
 {% elif place.review_status == "rejected" %}
@@ -41,7 +44,7 @@
 </section>
 
 <section class="panel">
-  <h2>Timeline</h2>
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-clock" aria-hidden="true"></span></span>Timeline</h2>
   {% if chart %}
   <div class="timeline-chart" role="img" aria-label="Chart of the periods in the list below">
     <div class="timeline-axis">
@@ -66,7 +69,7 @@
     <tbody>
       {% for event in events %}
       <tr>
-        <td><span class="badge">{{ event.kind }}</span></td>
+        <td><span class="badge badge-kind">{{ event.kind }}</span></td>
         <td>
           {{ event.label }}
           {% if event.detail %}<span class="badge badge-{{ event.detail }}">{{ event.detail }}</span>{% endif %}
@@ -84,14 +87,14 @@
 
 {% if markers %}
 <section class="panel">
-  <h2>Map</h2>
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-pin" aria-hidden="true"></span></span>Map</h2>
   <div class="place-map" data-place-map data-markers='{{ markers | tojson }}'></div>
 </section>
 {% endif %}
 
 {% if detail_groups %}
 <section class="panel">
-  <h2>Details</h2>
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-list" aria-hidden="true"></span></span>Details</h2>
   {% for group in detail_groups %}
   <h3>{{ group.type.name }}{% if group.type.is_current %} <span class="muted">(current type)</span>{% endif %}</h3>
   <dl class="place-meta">
@@ -107,9 +110,9 @@
 {% endif %}
 
 <section class="panel">
-  <h2>Memories and sources</h2>
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-quote" aria-hidden="true"></span></span>Memories and sources</h2>
   {% for memory in memories %}
-  <div class="memory-item">
+  <article class="memory-item">
     <h3>
       <a href="/submissions/{{ memory.submission_id }}">{{ memory.title }}</a>
       <span class="badge">{{ memory.kind_label }}</span>
@@ -133,9 +136,9 @@
         <a href="{{ file_url }}">Open the file</a>
       {% endif %}
     {% endif %}
-  </div>
+  </article>
   {% else %}
-  <p class="empty">No memories or sources have been added to this place yet.</p>
+  <p class="empty"><img class="empty-art" src="{{ url_for('static', filename='img/memory-letters.webp') }}" alt="" aria-hidden="true" width="480" height="351">No memories or sources have been added to this place yet.</p>
   {% endfor %}
 </section>
 
@@ -143,7 +146,7 @@
 {# Who merged, the note and the merge record belong to the curators' merge history. #}
 {% set sees_merge_records = current_user and current_user.role in ('curator', 'admin') %}
 <section class="panel">
-  <h2>Records merged into this place</h2>
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-merge" aria-hidden="true"></span></span>Records merged into this place</h2>
   <div class="table-wrap">
   <table>
     <thead>

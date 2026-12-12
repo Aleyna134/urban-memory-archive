@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% block title %}{{ collection.title }}{% endblock %}
 {% block content %}
-<p><a href="/collections">All collections</a></p>
-<h1>{{ collection.title }}</h1>
+<p class="back-link"><a href="/collections"><span class="icon icon-chevron-left" aria-hidden="true"></span>All collections</a></p>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-layers" aria-hidden="true"></span></span>
+  <h1>{{ collection.title }}</h1>
+</div>
 {% if not collection.is_published %}
 <p class="notice">This collection is not published. Only curators and administrators can see it.</p>
 {% endif %}
 {% if collection.description %}<p class="lead">{{ collection.description }}</p>{% endif %}
-<p class="muted">Curated by {{ collection.creator_username }}{% if collection.published_at %}, published {{ collection.published_at.strftime("%Y-%m-%d") }}{% endif %}</p>
+<p class="muted byline">Curated by {{ collection.creator_username }}{% if collection.published_at %}, published {{ collection.published_at.strftime("%Y-%m-%d") }}{% endif %}</p>
 {% if staff %}<p><a class="button secondary small" href="{{ url_for('collections.edit_collection', collection_id=collection.collection_id) }}">Edit</a></p>{% endif %}
 
 <div class="table-wrap">
@@ -26,7 +29,7 @@
       <td>{{ place.note or "" }}</td>
     </tr>
     {% else %}
-    <tr><td colspan="5" class="empty">This collection has no places to show yet.</td></tr>
+    <tr><td colspan="5" class="empty empty-state"><div class="empty-state-body">This collection has no places to show yet.</div></td></tr>
     {% endfor %}
   </tbody>
 </table>

@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Merge history{% endblock %}
 {% block content %}
-<h1>Merge history</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-merge" aria-hidden="true"></span></span>
+  <h1>Merge history</h1>
+</div>
 <p class="lead">The latest {{ limit }} merges, newest first.</p>
 
 {% if rows %}
@@ -27,7 +30,7 @@
         {% endif %}
       </td>
       <td>{{ row.note or "" }}</td>
-      <td><a href="{{ url_for('merges.detail', merge_id=row.merge_id) }}">Details</a></td>
+      <td><a class="button small secondary" href="{{ url_for('merges.detail', merge_id=row.merge_id) }}">Details</a></td>
     </tr>
     {% endfor %}
   </tbody>

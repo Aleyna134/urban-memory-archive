@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Indexes{% endblock %}
 {% block content %}
-<h1>Indexes</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-database" aria-hidden="true"></span></span>
+  <h1>Indexes</h1>
+</div>
 <p class="lead">These indexes can be created and dropped here. Each one has a query plan that shows
   whether the index can serve the query it was made for.</p>
-<p class="hint">The demo tables are only a few pages long, so the planner prefers a sequential scan either way.
+<p class="hint callout"><span class="icon icon-info" aria-hidden="true"></span><span>The demo tables are only a few pages long, so the planner prefers a sequential scan either way.
   The second plan, with sequential scans discouraged, shows whether the index can serve the query: it names
-  the index when the index exists and stays a sequential scan when it does not.</p>
+  the index when the index exists and stays a sequential scan when it does not.</span></p>
 
 <div class="table-wrap">
 <table>
@@ -16,11 +19,11 @@
   <tbody>
     {% for index in indexes %}
     <tr>
-      <td>{{ index.index_name }}</td>
-      <td>{{ index.table_name }}</td>
+      <td class="ident">{{ index.index_name }}</td>
+      <td class="ident">{{ index.table_name }}</td>
       <td>{{ index.description }}</td>
       <td><span class="badge {{ 'badge-active' if index.is_created else 'badge-inactive' }}">{{ "created" if index.is_created else "not created" }}</span></td>
-      <td>{{ index.index_size or "" }}</td>
+      <td class="num">{{ index.index_size or "" }}</td>
       <td>
         <form class="inline" method="post"
               action="{{ url_for('admin.change_index', index_code=index.index_code, action='drop' if index.is_created else 'create') }}">
@@ -34,12 +37,12 @@
 </div>
 
 {% for index in indexes if index.plans %}
-<section class="panel">
+<section class="panel plan-panel">
   <h2>Query plan: {{ index.index_name }}</h2>
   <h3>As the planner chooses it</h3>
-  <pre class="plan">{{ index.plans.chosen }}</pre>
+  <pre class="plan" tabindex="0">{{ index.plans.chosen }}</pre>
   <h3>With sequential scans discouraged</h3>
-  <pre class="plan">{{ index.plans.discouraged }}</pre>
+  <pre class="plan" tabindex="0">{{ index.plans.discouraged }}</pre>
 </section>
 {% endfor %}
 {% endblock %}

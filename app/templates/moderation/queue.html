@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Moderation{% endblock %}
 {% block content %}
-<h1>Moderation</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-shield" aria-hidden="true"></span></span>
+  <h1>Moderation</h1>
+</div>
 <p class="lead">
   {{ counts.pending_submissions }} pending submission{{ "" if counts.pending_submissions == 1 else "s" }}
   and {{ counts.pending_places }} pending place{{ "" if counts.pending_places == 1 else "s" }}.
@@ -9,7 +12,7 @@
 </p>
 
 <h2>Pending submissions</h2>
-<form class="filters" method="get">
+<form class="filters filter-bar" method="get">
   <label>Kind
     <select name="kind">
       <option value="">Every kind</option>
@@ -35,7 +38,7 @@
         {% if submission.body %}<br><span class="muted">{{ submission.body|truncate(140) }}</span>{% endif %}
         {% if submission.file_path %}<br><a href="/submissions/{{ submission.submission_id }}/file">File</a>{% endif %}
       </td>
-      <td>
+      <td class="date-cell">
         {% if submission.source_date_earliest or submission.source_date_latest %}
           {{ submission.source_date_earliest or "?" }} to {{ submission.source_date_latest or "?" }}
         {% else %}
@@ -50,13 +53,13 @@
         {% endfor %}
       </td>
       <td>{{ submission.age|age }}</td>
-      <td>
+      <td class="decision">
         <form method="post" action="{{ url_for('moderation.decide_submission', submission_id=submission.submission_id) }}">
           <input type="hidden" name="kind" value="{{ kind or '' }}">
           <input type="text" name="note" maxlength="500" placeholder="Note to the submitter" aria-label="Note for {{ submission.title }}">
           <div class="actions">
-            <button class="small" name="decision" value="approved">Approve</button>
-            <button class="small danger" name="decision" value="rejected">Reject</button>
+            <button class="small approve" name="decision" value="approved"><span class="icon icon-check" aria-hidden="true"></span>Approve</button>
+            <button class="small danger reject" name="decision" value="rejected"><span class="icon icon-x" aria-hidden="true"></span>Reject</button>
           </div>
         </form>
       </td>
@@ -84,11 +87,11 @@
       <td>{{ (place.description or "")|truncate(140) }}</td>
       <td>{{ place.creator_username or "" }}</td>
       <td>{{ place.age|age }}</td>
-      <td>
+      <td class="decision">
         <form class="inline" method="post" action="{{ url_for('moderation.decide_place', place_id=place.place_id) }}">
           <input type="hidden" name="kind" value="{{ kind or '' }}">
-          <button class="small" name="decision" value="approved">Approve</button>
-          <button class="small danger" name="decision" value="rejected">Reject</button>
+          <button class="small approve" name="decision" value="approved"><span class="icon icon-check" aria-hidden="true"></span>Approve</button>
+          <button class="small danger reject" name="decision" value="rejected"><span class="icon icon-x" aria-hidden="true"></span>Reject</button>
         </form>
       </td>
     </tr>

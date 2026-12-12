@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Report views{% endblock %}
 {% block content %}
-<h1>Report views</h1>
+<div class="page-head">
+  <span class="icon-tile"><span class="icon icon-database" aria-hidden="true"></span></span>
+  <h1>Report views</h1>
+</div>
 <p class="lead">Publishing a report creates a materialized view in the database and fills it with the current data. The rows stay as they were until the view is refreshed, which recomputes them. Dropping it removes the view; it can be published again later.</p>
 
 <div class="table-wrap">

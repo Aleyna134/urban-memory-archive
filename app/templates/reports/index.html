@@ -1,11 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Reports{% endblock %}
 {% block content %}
-<h1>Reports</h1>
-<p class="lead">How the kinds of places in a neighbourhood have changed, which places are remembered most, and which still lack a verified source.</p>
+<section class="page-intro">
+  <div>
+    <div class="page-head">
+      <span class="icon-tile"><span class="icon icon-chart" aria-hidden="true"></span></span>
+      <h1>Reports</h1>
+    </div>
+    <p class="lead">How the kinds of places in a neighbourhood have changed, which places are remembered most, and which still lack a verified source.</p>
+  </div>
+  <img class="page-intro-art" src="{{ url_for('static', filename='img/explore-panel.webp') }}" alt="" aria-hidden="true" width="480" height="252">
+</section>
 
 <section class="panel">
-  <h2>Place types over the last 20 years</h2>
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-chart" aria-hidden="true"></span></span>Place types over the last 20 years</h2>
   <form class="filters" method="get" action="{{ url_for('reports.reports_page') }}">
     <label>Neighbourhood
       <select name="neighbourhood_id">
@@ -21,10 +29,10 @@
     </label>
     <button>Show trend</button>
   </form>
-  <p class="hint">Each place counts once per type and year. Confirmed places are certain to have existed under that type in that neighbourhood that year; possible places might have.</p>
+  <p class="hint callout"><span class="icon icon-info" aria-hidden="true"></span><span>Each place counts once per type and year. Confirmed places are certain to have existed under that type in that neighbourhood that year; possible places might have.</span></p>
 
   {% if chosen is none %}
-    <p class="empty">Choose a neighbourhood to see how its place types changed.</p>
+    <p class="empty"><img class="empty-art" src="{{ url_for('static', filename='img/report-ledger.webp') }}" alt="" aria-hidden="true" width="480" height="343">Choose a neighbourhood to see how its place types changed.</p>
   {% elif not trend %}
     <p class="empty">No approved places are recorded for {{ chosen.name }}, {{ chosen.district }} in the last 20 years.</p>
   {% else %}
@@ -72,33 +80,35 @@
     </div>
 
     <h3>Trend chart</h3>
-    <svg class="trend-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="trend-chart-title trend-chart-desc">
-      <title id="trend-chart-title">Places per type in {{ chosen.name }}, {{ trend[0].years[0].year }} to {{ trend[0].years[-1].year }}</title>
-      <desc id="trend-chart-desc">One line per place type. The solid line counts confirmed places, the dashed line confirmed and possible places together.</desc>
-      {% for tick in chart.y_ticks %}
-        <line class="grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
-        <text class="axis-label" x="{{ chart.left - 8 }}" y="{{ tick.y + 4 }}" text-anchor="end">{{ tick.value }}</text>
-      {% endfor %}
-      <line class="axis" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ chart.bottom }}" y2="{{ chart.bottom }}"/>
-      {% for label in chart.x_labels %}
-        <text class="axis-label" x="{{ label.x }}" y="{{ chart.bottom + 20 }}" text-anchor="middle">{{ label.year }}</text>
-      {% endfor %}
-      {% for line in chart.lines %}
-        <polyline class="series" points="{{ line.total_points }}" stroke="{{ line.colour }}" stroke-dasharray="6 4"><title>{{ line.place_type }}: confirmed and possible places</title></polyline>
-        <polyline class="series" points="{{ line.confirmed_points }}" stroke="{{ line.colour }}"><title>{{ line.place_type }}: confirmed places</title></polyline>
-      {% endfor %}
-    </svg>
-    <ul class="chart-legend">
-      {% for line in chart.lines %}
-        <li><span class="swatch" style="background: {{ line.colour }}"></span>{{ line.place_type }}</li>
-      {% endfor %}
-      <li class="muted">Solid line: confirmed. Dashed line: confirmed and possible.</li>
-    </ul>
+    <div class="chart-frame">
+      <svg class="trend-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="trend-chart-title trend-chart-desc">
+        <title id="trend-chart-title">Places per type in {{ chosen.name }}, {{ trend[0].years[0].year }} to {{ trend[0].years[-1].year }}</title>
+        <desc id="trend-chart-desc">One line per place type. The solid line counts confirmed places, the dashed line confirmed and possible places together.</desc>
+        {% for tick in chart.y_ticks %}
+          <line class="grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
+          <text class="axis-label" x="{{ chart.left - 8 }}" y="{{ tick.y + 4 }}" text-anchor="end">{{ tick.value }}</text>
+        {% endfor %}
+        <line class="axis" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ chart.bottom }}" y2="{{ chart.bottom }}"/>
+        {% for label in chart.x_labels %}
+          <text class="axis-label" x="{{ label.x }}" y="{{ chart.bottom + 20 }}" text-anchor="middle">{{ label.year }}</text>
+        {% endfor %}
+        {% for line in chart.lines %}
+          <polyline class="series" points="{{ line.total_points }}" stroke="{{ line.colour }}" stroke-dasharray="6 4"><title>{{ line.place_type }}: confirmed and possible places</title></polyline>
+          <polyline class="series" points="{{ line.confirmed_points }}" stroke="{{ line.colour }}"><title>{{ line.place_type }}: confirmed places</title></polyline>
+        {% endfor %}
+      </svg>
+      <ul class="chart-legend">
+        {% for line in chart.lines %}
+          <li><span class="swatch" style="background: {{ line.colour }}"></span>{{ line.place_type }}</li>
+        {% endfor %}
+        <li class="muted">Solid line: confirmed. Dashed line: confirmed and possible.</li>
+      </ul>
+    </div>
   {% endif %}
 </section>
 
 <section class="panel">
-  <h2>Most remembered places</h2>
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-book" aria-hidden="true"></span></span>Most remembered places</h2>
   <p class="hint">The places with the most approved submissions, at most {{ limit }}.</p>
   <div class="table-wrap">
   <table>
@@ -132,7 +142,7 @@
 </section>
 
 <section class="panel">
-  <h2>Places without a verified source</h2>
+  <h2 class="panel-title"><span class="title-mark"><span class="icon icon-file" aria-hidden="true"></span></span>Places without a verified source</h2>
   <p class="hint">A verified source is an approved photo, document or newspaper clipping linked to the place. Memories and oral accounts are testimony and do not count as one.</p>
   <div class="table-wrap">
   <table>
