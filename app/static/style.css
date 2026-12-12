@@ -1533,7 +1533,9 @@ main:has(.auth-card) { --leaves-edge: 184px; }
 /* An open album: cream pages on the cover's leather, two pages side by side
    with the binding between them on wide screens. Each place is a photograph
    held by photo corners, tilted by a fixed amount that depends on its
-   position, with the curator's note pinned under it. */
+   position, with the curator's note pinned under it. The photographs sit two
+   to a page; the album uses a smaller type scale than other pages so that
+   they fit. */
 .album-spread {
   margin: 0.5rem 0 2rem;
   padding: 14px;
@@ -1543,12 +1545,12 @@ main:has(.auth-card) { --leaves-edge: 184px; }
 }
 .album-pages {
   position: relative;
-  padding: 2.5rem 2.75rem 2.75rem;
+  padding: 2.2rem 2.4rem 2.4rem;
   border-radius: 8px;
   background: var(--paper-grain), radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(170, 115, 60, 0.12)), #f7eedb;
   box-shadow: inset 0 0 40px rgba(150, 100, 50, 0.12), 0 2px 0 #e9d9ba, 0 4px 0 #d9c49e;
   columns: 2;
-  column-gap: 6rem;
+  column-gap: 4.5rem;
 }
 .album-pages::before {
   content: "";
@@ -1561,23 +1563,28 @@ main:has(.auth-card) { --leaves-edge: 184px; }
   background: linear-gradient(90deg, transparent, rgba(130, 85, 40, 0.14) 40%, rgba(80, 50, 20, 0.32) 50%, rgba(130, 85, 40, 0.14) 60%, transparent);
   pointer-events: none;
 }
-.album-head { break-inside: avoid; margin-bottom: 1.25rem; }
-.album-head h1 { font-size: 2.1rem; text-wrap: balance; }
-.album-head .lead { margin-top: 0.75rem; }
-.album-head .byline { margin: 0 0 1rem; }
-.album-photos { margin: 0; padding: 0; list-style: none; }
-.album-photo { break-inside: avoid; padding: 1rem 0.6rem 1.75rem; }
+.album-head { break-inside: avoid; margin-bottom: 1.1rem; }
+.album-head .page-head { gap: 0.9rem; }
+.album-head .icon-tile { width: 3rem; height: 3rem; border-radius: 12px; }
+.album-head .icon-tile .icon { width: 1.5rem; height: 1.5rem; }
+.album-head h1 { font-size: 1.85rem; text-wrap: balance; }
+.album-head .lead { margin: 0.65rem 0 0.6rem; font-size: 1.02rem; }
+.album-head .byline { margin: 0 0 0.9rem; font-size: 0.94rem; }
+/* A grid whose rows the two pages share out between them. */
+.album-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.album-photos > .empty { grid-column: 1 / -1; }
+.album-photo { break-inside: avoid; padding: 0.9rem 0.5rem 1.5rem; }
 .album-photo:nth-child(4n+1) { --tilt: -1.6deg; }
 .album-photo:nth-child(4n+2) { --tilt: 1.2deg; }
 .album-photo:nth-child(4n+3) { --tilt: -0.5deg; }
 .album-photo:nth-child(4n+4) { --tilt: 1.8deg; }
 .album-photo:nth-child(3n+2) { --tilt: -1deg; }
 .album-photo:nth-child(5n) { --tilt: 0.6deg; }
-.album-photo:nth-child(3n+1) { padding-left: 1.4rem; }
-.album-photo:nth-child(3n) { padding-right: 1.4rem; }
+.album-photo:nth-child(3n+1) { padding-left: 0.8rem; }
+.album-photo:nth-child(3n) { padding-right: 0.8rem; }
 .photo-card {
   position: relative;
-  padding: 0.7rem 0.7rem 1rem;
+  padding: 0.6rem 0.6rem 0.85rem;
   background: #fdf9f0;
   border: 1px solid #e6d8bf;
   box-shadow: 0 6px 14px rgba(70, 40, 15, 0.18), 0 1px 2px rgba(70, 40, 15, 0.2);
@@ -1599,7 +1606,7 @@ main:has(.auth-card) { --leaves-edge: 184px; }
 .photo-print {
   position: relative;
   aspect-ratio: 3 / 2;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.7rem;
   overflow: hidden;
   background: #e9dcc3;
 }
@@ -1618,21 +1625,21 @@ main:has(.auth-card) { --leaves-edge: 184px; }
 .album-photo:nth-child(4n+2) .photo-print img { filter: sepia(0.25) saturate(1.1); }
 .album-photo:nth-child(4n+3) .photo-print img { filter: sepia(0.1) brightness(0.97); }
 .album-photo:nth-child(4n) .photo-print img { filter: sepia(0.35) contrast(0.95); }
-.photo-name { margin: 0 0 0.5rem; font-size: 1.2rem; }
+.photo-name { margin: 0 0 0.45rem; font-size: 1.05rem; }
 .photo-name a { color: var(--heading); text-decoration: none; }
 .photo-name a:hover { color: var(--accent); text-decoration: underline; }
-.photo-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 0.55rem; margin: 0; font-size: 0.95rem; }
+.photo-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.5rem; margin: 0; font-size: 0.84rem; line-height: 1.45; }
 .photo-facts dt { display: flex; align-items: center; color: var(--accent); }
-.photo-facts dt .icon { width: 1rem; height: 1rem; }
+.photo-facts dt .icon { width: 0.88rem; height: 0.88rem; }
 .photo-facts dd { margin: 0; }
 .photo-note {
   position: relative;
   width: fit-content;
   max-width: 88%;
-  margin: -0.5rem 0.4rem 0 auto;
-  padding: 0.6rem 0.9rem 0.45rem;
+  margin: -0.45rem 0.35rem 0 auto;
+  padding: 0.5rem 0.8rem 0.4rem;
   font-family: var(--font-hand);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   line-height: 1.2;
   color: #3d2b20;
   background: #fbf3d9;
@@ -1654,10 +1661,14 @@ main:has(.auth-card) { --leaves-edge: 184px; }
 }
 .album-photos > .empty { padding: 1rem 0; }
 
+@media (max-width: 1100px) {
+  .album-photos { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 860px) {
   .album-spread { padding: 10px 10px 10px 18px; }
   .album-pages { columns: 1; padding: 1.75rem 1.25rem 2rem; }
   .album-pages::before { display: none; }
+  .album-head h1 { font-size: 1.6rem; }
 }
 
 /* A published report on an album page: the table keeps a plain light ground so
