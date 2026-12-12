@@ -43,25 +43,29 @@ def test_page_lists_names_addresses_and_types_in_timeline_order(client, conn):
 
     assert page.status_code == 200
     text = page.get_data(as_text=True)
-    table = text[text.index("<table>"):]
-    positions = [table.index(item) for item in (first, "Main street 1", type_name, second)]
+    timeline = text[text.index('<ol class="tl">'):text.index("</ol>")]
+    positions = [timeline.index(item) for item in (first, "Main street 1", type_name, second)]
     assert positions == sorted(positions)
-    assert "timeline-bar" in text
+    assert "Renamed" in timeline
+    assert "Today" in timeline
     assert "data-place-map" in text
 
 
-def test_page_without_known_bounds_shows_list_but_no_chart_or_map(client, conn):
+def test_page_without_known_dates_lists_them_as_undated_and_shows_no_map(client, conn):
     curator = make_user(conn, "curator")
     place_id = make_bare_place(conn)
-    add_name(conn, place_id, unique("Nameless"))
+    name = unique("Nameless")
+    add_name(conn, place_id, name)
     review_place(conn, place_id, curator)
 
     page = client.get(f"/places/{place_id}")
 
     assert page.status_code == 200
-    assert b"timeline-chart" not in page.data
-    assert b"data-place-map" not in page.data
+    assert b'<ol class="tl">' not in page.data
+    assert b"Date unknown" in page.data
+    assert name.encode() in page.data
     assert b"period unknown" in page.data
+    assert b"data-place-map" not in page.data
 
 
 def test_pending_place_is_hidden_from_others(client, conn, login):

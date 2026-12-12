@@ -5,6 +5,7 @@
   {% if markers %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endif %}
 {% endblock %}
 {% block content %}
+<img class="decor decor-leaves" src="{{ url_for('static', filename='img/leaves-corner.webp') }}" alt="" aria-hidden="true" width="600" height="330">
 {% if arrived_from %}
 <p class="notice">Place #{{ arrived_from }} was merged into this record.</p>
 {% endif %}
@@ -26,17 +27,17 @@
 
 <section class="panel">
   <dl class="place-meta">
-    <dt>Type</dt><dd>{{ place.current_type_name or "unknown" }}</dd>
-    <dt>Address</dt>
+    <dt><span class="icon icon-store" aria-hidden="true"></span>Type</dt><dd>{{ place.current_type_name or "unknown" }}</dd>
+    <dt><span class="icon icon-pin" aria-hidden="true"></span>Address</dt>
     <dd>
       {% if place.current_address_text or place.current_neighbourhood_name %}
-        {{ [place.current_address_text, place.current_neighbourhood_name, place.current_district] | select | join(", ") }}
+        {{ [place.current_address_text, place.current_neighbourhood_name, place.current_district] | address }}
       {% else %}unknown{% endif %}
     </dd>
-    <dt>Lifetime</dt><dd>{{ place | period }}</dd>
-    <dt>Review</dt><dd><span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span></dd>
+    <dt><span class="icon icon-calendar" aria-hidden="true"></span>Lifetime</dt><dd>{{ place | period }}</dd>
+    <dt><span class="icon icon-star" aria-hidden="true"></span>Review</dt><dd><span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span></dd>
   </dl>
-  {% if place.description %}<p class="memory-text">{{ place.description }}</p>{% endif %}
+  {% if place.description %}<blockquote class="place-quote">{{ place.description | without_demo }}</blockquote>{% endif %}
   <div class="actions">
     {% if may_edit %}<a class="button secondary" href="/places/{{ place.place_id }}/edit">Edit</a>{% endif %}
     {% if current_user %}<a class="button" href="/submissions/new?place_id={{ place.place_id }}">Submit a memory or source</a>{% endif %}
@@ -45,44 +46,47 @@
 
 <section class="panel">
   <h2 class="panel-title"><span class="title-mark"><span class="icon icon-clock" aria-hidden="true"></span></span>Timeline</h2>
-  {% if chart %}
-  <div class="timeline-chart" role="img" aria-label="Chart of the periods in the list below">
-    <div class="timeline-axis">
-      {% for tick in chart.ticks %}<span style="left: {{ '%.2f'|format(tick.left) }}%">{{ tick.year }}</span>{% endfor %}
-    </div>
+  {% macro timeline_events(events) %}
+  <ul class="tl-events">
     {% for event in events %}
-    <div class="timeline-line">
-      <span class="timeline-line-label">{{ event.label }}</span>
-      <span class="timeline-track">
-        {% if event.bar %}
-        <span class="timeline-bar{{ '' if event.is_exact else ' uncertain' }}{{ ' open-start' if event.bar.open_start }}{{ ' open-end' if event.bar.open_end }}"
-              style="left: {{ '%.2f'|format(event.bar.left) }}%; width: {{ '%.2f'|format(event.bar.width) }}%"></span>
-        {% endif %}
+    <li>
+      <span class="event-badge event-{{ event.tone }}">{{ event.badge }}</span>
+      {% if event.text %}<span class="tl-text">{% if event.previous %}<span class="tl-previous">{{ event.previous }}</span> → {% endif %}{{ event.text }}</span>{% endif %}
+      {% if event.details %}
+      <span class="tl-details">
+        {% for detail in event.details %}<span><span class="tl-detail-label">{{ detail.label }}</span> {{ detail.value }}</span>{% endfor %}
       </span>
-    </div>
+      {% endif %}
+      {% if event.note %}<span class="tl-note">{{ event.note }}</span>{% endif %}
+    </li>
     {% endfor %}
+  </ul>
+  {% endmacro %}
+  {% if timeline.points %}
+  <ol class="tl">
+    {% for point in timeline.points %}
+    <li class="tl-point tl-{{ point.marker }}">
+      <div class="tl-when">
+        <span class="tl-year">{{ point.year }}</span>
+        {% if point.when %}<span class="tl-date">{{ point.when }}</span>{% endif %}
+      </div>
+      {{ timeline_events(point.events) }}
+    </li>
+    {% endfor %}
+  </ol>
+  {% set marks = timeline.points | map(attribute="marker") | list %}
+  <ul class="tl-legend">
+    {% if "exact" in marks %}<li><span class="tl-mark tl-exact" aria-hidden="true"></span>Exact date</li>{% endif %}
+    {% if "uncertain" in marks %}<li><span class="tl-mark tl-uncertain" aria-hidden="true"></span>Uncertain date, sometime within the range shown</li>{% endif %}
+    {% if "open" in marks %}<li><span class="tl-mark tl-open" aria-hidden="true"></span>Still open today</li>{% endif %}
+  </ul>
+  {% endif %}
+  {% if timeline.undated %}
+  <div class="tl-undated">
+    <h3>Date unknown</h3>
+    {{ timeline_events(timeline.undated) }}
   </div>
   {% endif %}
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Kind</th><th>What</th><th>Period</th></tr></thead>
-    <tbody>
-      {% for event in events %}
-      <tr>
-        <td><span class="badge badge-kind">{{ event.kind }}</span></td>
-        <td>
-          {{ event.label }}
-          {% if event.detail %}<span class="badge badge-{{ event.detail }}">{{ event.detail }}</span>{% endif %}
-        </td>
-        <td>
-          {{ event | period }}
-          {% if not event.is_exact %}<span class="badge badge-uncertain">uncertain</span>{% endif %}
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
 </section>
 
 {% if markers %}
@@ -127,7 +131,7 @@
         · dates from {{ memory.source_date_latest.isoformat() }} or earlier
       {% endif %}
     </p>
-    {% if memory.body %}<p class="memory-text">{{ memory.body }}</p>{% endif %}
+    {% if memory.body %}<p class="memory-text">{{ memory.body | without_demo }}</p>{% endif %}
     {% if memory.file_path %}
       {% set file_url = "/submissions/" ~ memory.submission_id ~ "/file" %}
       {% if memory.is_image %}

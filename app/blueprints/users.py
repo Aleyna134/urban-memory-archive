@@ -34,7 +34,7 @@ def register():
             flash("The two passwords do not match.", "error")
         else:
             try:
-                user = db.fetch_one(
+                db.fetch_one(
                     "users/create_user",
                     username=request.form.get("username", "").strip(),
                     email=request.form.get("email", "").strip(),
@@ -43,10 +43,10 @@ def register():
             except psycopg.Error as error:
                 flash(describe(error), "error")
             else:
+                # Registering does not sign the user in: they log in with the new account.
                 session.clear()
-                session["user_id"] = user["user_id"]
-                flash(f"Welcome, {user['username']}. Your account is a contributor account.", "success")
-                return redirect(url_for("home.index"))
+                flash("Your account has been created. Please log in.", "success")
+                return redirect(url_for("users.login"))
     return render_template("users/register.html", form=request.form)
 
 
@@ -61,7 +61,6 @@ def login():
         else:
             session.clear()
             session["user_id"] = user["user_id"]
-            flash(f"Logged in as {user['username']}.", "success")
             return redirect(_safe_next(request.form.get("next")))
     return render_template("users/login.html", form=request.form,
                            next=request.values.get("next", ""))

@@ -35,7 +35,7 @@
       <td>{{ kinds[submission.kind] }}</td>
       <td>
         <a href="/submissions/{{ submission.submission_id }}">{{ submission.title }}</a>
-        {% if submission.body %}<br><span class="muted">{{ submission.body|truncate(140) }}</span>{% endif %}
+        {% if submission.body %}<br><span class="muted">{{ submission.body|without_demo|truncate(140) }}</span>{% endif %}
         {% if submission.file_path %}<br><a href="/submissions/{{ submission.submission_id }}/file">File</a>{% endif %}
       </td>
       <td class="date-cell">
@@ -84,7 +84,7 @@
       <td>{{ place.place_type or "" }}</td>
       <td>{{ place.neighbourhood or "" }}{% if place.district %} <span class="muted">({{ place.district }})</span>{% endif %}</td>
       <td>{{ place|period }}</td>
-      <td>{{ (place.description or "")|truncate(140) }}</td>
+      <td>{{ (place.description or "")|without_demo|truncate(140) }}</td>
       <td>{{ place.creator_username or "" }}</td>
       <td>{{ place.age|age }}</td>
       <td class="decision">

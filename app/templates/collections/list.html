@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Collections{% endblock %}
 {% block content %}
-<section class="page-intro">
+<img class="decor decor-leaves" src="{{ url_for('static', filename='img/leaves-corner.webp') }}" alt="" aria-hidden="true" width="600" height="330">
+<section class="page-intro collections-intro">
   <div>
     <div class="page-head">
       <span class="icon-tile"><span class="icon icon-layers" aria-hidden="true"></span></span>
@@ -9,23 +10,39 @@
     </div>
     <p class="lead">Places gathered by the curators around a theme.</p>
   </div>
-  <img class="page-intro-art" src="{{ url_for('static', filename='img/contribute-panel.webp') }}" alt="" aria-hidden="true" width="420" height="299">
+  <img class="collections-skyline" src="{{ url_for('static', filename='img/ankara-skyline.webp') }}" alt="" aria-hidden="true" width="1400" height="231">
 </section>
 
-<div class="cards">
+{# Each collection is drawn as one of three album covers, picked by its id. #}
+{% set album_colours = ["blue", "green", "red"] %}
+{% set album_heights = {"red": 581, "green": 594, "blue": 591} %}
+<div class="albums">
   {% for collection in collections %}
-  <div class="card collection-card">
-    <h2><a href="/collections/{{ collection.collection_id }}">{{ collection.title }}</a></h2>
-    {% if collection.description %}<p>{{ collection.description }}</p>{% endif %}
-    <p class="muted">{{ collection.public_place_count }} {{ "place" if collection.public_place_count == 1 else "places" }}
-      · by {{ collection.creator_username }} · published {{ collection.published_at.strftime("%Y-%m-%d") }}</p>
-  </div>
+  {% set colour = album_colours[collection.collection_id % 3] %}
+  <article class="album album-{{ colour }}">
+    <a class="album-link" href="/collections/{{ collection.collection_id }}">
+      <div class="album-cover">
+        <img src="{{ url_for('static', filename='img/album-' ~ colour ~ '.webp') }}" alt="" width="900" height="{{ album_heights[colour] }}">
+        <span class="album-tag" aria-hidden="true"><span class="icon icon-image"></span></span>
+        <div class="album-plate">
+          <h2 class="album-title">{{ collection.title }}</h2>
+        </div>
+        <span class="album-meta">
+          <span><span class="icon icon-pin" aria-hidden="true"></span>{{ collection.public_place_count }} {{ "place" if collection.public_place_count == 1 else "places" }}</span>
+          <span><span class="icon icon-user" aria-hidden="true"></span>by {{ collection.creator_username }}</span>
+          <span><span class="icon icon-calendar" aria-hidden="true"></span>published {{ collection.published_at.strftime("%Y-%m-%d") }}</span>
+        </span>
+      </div>
+    </a>
+    {% if collection.description %}<p class="album-caption">{{ collection.description | without_demo }}</p>{% endif %}
+  </article>
   {% else %}
   <p class="empty">No collection has been published yet.</p>
   {% endfor %}
 </div>
 
-<section class="panel">
+<section class="panel reports-strip">
+  <img class="reports-strip-art" src="{{ url_for('static', filename='img/memory-letters.webp') }}" alt="" aria-hidden="true" width="480" height="351">
   <h2 class="panel-title"><span class="title-mark"><span class="icon icon-chart" aria-hidden="true"></span></span>Reports</h2>
   <ul class="link-list">
     {% for view in report_views if view.is_published %}

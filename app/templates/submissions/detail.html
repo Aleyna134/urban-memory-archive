@@ -14,7 +14,7 @@
 {% if submission.body %}
 <section class="panel">
   <h2>Text</h2>
-  <p class="memory-text">{{ submission.body }}</p>
+  <p class="memory-text">{{ submission.body | without_demo }}</p>
 </section>
 {% endif %}
 

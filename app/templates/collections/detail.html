@@ -2,36 +2,54 @@
 {% block title %}{{ collection.title }}{% endblock %}
 {% block content %}
 <p class="back-link"><a href="/collections"><span class="icon icon-chevron-left" aria-hidden="true"></span>All collections</a></p>
-<div class="page-head">
-  <span class="icon-tile"><span class="icon icon-layers" aria-hidden="true"></span></span>
-  <h1>{{ collection.title }}</h1>
-</div>
-{% if not collection.is_published %}
-<p class="notice">This collection is not published. Only curators and administrators can see it.</p>
-{% endif %}
-{% if collection.description %}<p class="lead">{{ collection.description }}</p>{% endif %}
-<p class="muted byline">Curated by {{ collection.creator_username }}{% if collection.published_at %}, published {{ collection.published_at.strftime("%Y-%m-%d") }}{% endif %}</p>
-{% if staff %}<p><a class="button secondary small" href="{{ url_for('collections.edit_collection', collection_id=collection.collection_id) }}">Edit</a></p>{% endif %}
 
-<div class="table-wrap">
-<table>
-  <thead>
-    <tr><th>Place</th><th>Type</th><th>Neighbourhood</th><th>Lifetime</th><th>Note</th></tr>
-  </thead>
-  <tbody>
-    {% for place in places %}
-    <tr>
-      <td><a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
-        {% if staff and place.review_status != "approved" %}<span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>{% endif %}</td>
-      <td>{{ place.place_type or "" }}</td>
-      <td>{% if place.neighbourhood %}{{ place.neighbourhood }}, {{ place.district }}{% endif %}</td>
-      <td>{{ place|period }}</td>
-      <td>{{ place.note or "" }}</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="5" class="empty empty-state"><div class="empty-state-body">This collection has no places to show yet.</div></td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-</div>
+{# The album takes the cover colour the collection has on the list page. #}
+{% set colour = ["blue", "green", "red"][collection.collection_id % 3] %}
+{# Each place shows the drawing of its type, chosen by the type's code; a type
+   without its own drawing gets the generic one. Cinemas and bookstores have two
+   drawings, used in turn by position. #}
+{% set sketched_types = ["cinema", "theatre", "bookstore", "record_shop", "cafe", "patisserie",
+                         "restaurant", "arcade", "shopping_passage"] %}
+{% set second_sketch = ["cinema", "bookstore"] %}
+<article class="album-spread album-{{ colour }}">
+  <div class="album-pages">
+    <header class="album-head">
+      <div class="page-head">
+        <span class="icon-tile"><span class="icon icon-layers" aria-hidden="true"></span></span>
+        <h1>{{ collection.title }}</h1>
+      </div>
+      {% if not collection.is_published %}
+      <p class="notice">This collection is not published. Only curators and administrators can see it.</p>
+      {% endif %}
+      {% if collection.description %}<p class="lead">{{ collection.description | without_demo }}</p>{% endif %}
+      <p class="muted byline">Curated by {{ collection.creator_username }}{% if collection.published_at %}, published {{ collection.published_at.strftime("%Y-%m-%d") }}{% endif %}</p>
+      {% if staff %}<p><a class="button secondary small" href="{{ url_for('collections.edit_collection', collection_id=collection.collection_id) }}">Edit</a></p>{% endif %}
+    </header>
+
+    <ul class="album-photos">
+      {% for place in places %}
+      <li class="album-photo">
+        <div class="photo-card">
+          {% set sketch = place.place_type_code if place.place_type_code in sketched_types else "generic" %}
+          {% set sketch = sketch ~ "-2" if sketch in second_sketch and loop.index is even else sketch %}
+          <div class="photo-print"><img src="{{ url_for('static', filename='img/sketch-' ~ sketch ~ '.webp') }}" alt="" width="600" height="400" loading="lazy"></div>
+          <h2 class="photo-name"><a href="/places/{{ place.place_id }}">{{ place.name or "Place " ~ place.place_id }}</a>
+            {% if staff and place.review_status != "approved" %}<span class="badge badge-{{ place.review_status }}">{{ place.review_status }}</span>{% endif %}</h2>
+          <dl class="photo-facts">
+            <dt><span class="icon icon-store" aria-hidden="true"></span><span class="visually-hidden">Type</span></dt>
+            <dd>{{ place.place_type or "" }}</dd>
+            <dt><span class="icon icon-calendar" aria-hidden="true"></span><span class="visually-hidden">Lifetime</span></dt>
+            <dd>{{ place|period }}</dd>
+            <dt><span class="icon icon-pin" aria-hidden="true"></span><span class="visually-hidden">Neighbourhood</span></dt>
+            <dd>{% if place.neighbourhood %}{{ place.neighbourhood }}, {{ place.district }}{% endif %}</dd>
+          </dl>
+        </div>
+        {% if place.note %}<p class="photo-note"><span class="visually-hidden">Note </span>{{ place.note }}</p>{% endif %}
+      </li>
+      {% else %}
+      <li class="empty">This collection has no places to show yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</article>
 {% endblock %}

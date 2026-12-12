@@ -80,7 +80,10 @@
     title.appendChild(link);
     box.appendChild(title);
     if (place.place_type) box.appendChild(text("div", place.place_type));
-    if (place.address_text) box.appendChild(text("div", place.address_text));
+    // An address text that only repeats the neighbourhood's name is not shown twice.
+    const sameAsNeighbourhood = place.address_text && place.neighbourhood
+      && place.address_text.trim().toLowerCase() === place.neighbourhood.trim().toLowerCase();
+    if (place.address_text && !sameAsNeighbourhood) box.appendChild(text("div", place.address_text));
     if (place.neighbourhood) box.appendChild(text("div", place.neighbourhood + ", " + place.district));
     box.appendChild(text("div", (place.certainty === "confirmed" ? "Confirmed in " : "Possibly active in ") + year));
     return box;

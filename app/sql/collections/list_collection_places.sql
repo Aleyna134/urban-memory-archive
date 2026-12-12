@@ -14,6 +14,8 @@
 --   place_id
 --   name                  current primary name (from place_current)
 --   place_type_id, place_type                    current type
+--   place_type_code       the current type's code (NULL if no type is recorded),
+--                         which the page uses to pick the type's drawing
 --   neighbourhood_id, district, neighbourhood    current address
 --   review_status         'pending', 'approved' or 'rejected'
 --   note                  the curator's note on this place in this collection
@@ -38,6 +40,7 @@ SELECT p.place_id,
        pc.name,
        pc.place_type_id,
        pt.name AS place_type,
+       pt.code AS place_type_code,
        pc.neighbourhood_id,
        nb.district,
        nb.name AS neighbourhood,

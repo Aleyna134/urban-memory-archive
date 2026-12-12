@@ -1,6 +1,8 @@
 """Registration, login and the admin user list, through the Flask routes."""
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from werkzeug.security import generate_password_hash
 
 from helpers import log_entries, make_user, unique
@@ -11,17 +13,24 @@ def set_password(conn, user_id: int, password: str) -> None:
                  (generate_password_hash(password), user_id))
 
 
-def test_register_creates_a_contributor_and_logs_in(client, conn):
+def test_register_creates_a_contributor_and_sends_them_to_log_in(client, conn):
     name = unique("newcomer")
     response = client.post("/register", data={
         "username": name, "email": f"{name}@example.org",
         "password": "long-enough", "password_confirm": "long-enough",
     })
     assert response.status_code == 302
+    location = urlsplit(response.headers["Location"])
+    assert (location.path, location.query) == ("/login", "")
     row = conn.execute("SELECT role, password_hash FROM app_user WHERE username = %s", (name,)).fetchone()
     assert row["role"] == "contributor"
     assert row["password_hash"] != "long-enough"
-    assert name.encode() in client.get("/").data
+    with client.session_transaction() as session:
+        assert "user_id" not in session
+    login_page = client.get(response.headers["Location"]).data
+    assert b"Your account has been created. Please log in." in login_page
+    assert b'name="login" value=""' in login_page
+    assert b"Log out" not in login_page
 
 
 def test_register_shows_the_database_message_for_a_taken_username(client, conn):

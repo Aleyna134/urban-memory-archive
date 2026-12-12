@@ -25,7 +25,8 @@ from tests.helpers import (
 
 COLLECTION_COLUMNS = ["collection_id", "title", "description", "is_published", "published_at",
                       "created_at", "created_by", "creator_username"]
-PLACE_COLUMNS = ["place_id", "name", "place_type_id", "place_type", "neighbourhood_id", "district",
+PLACE_COLUMNS = ["place_id", "name", "place_type_id", "place_type", "place_type_code",
+                 "neighbourhood_id", "district",
                  "neighbourhood", "review_status", "note", "added_at", "added_by_username",
                  "valid_period", "start_earliest", "start_latest", "end_earliest", "end_latest",
                  "is_ongoing"]
@@ -208,7 +209,10 @@ def test_a_merged_place_cannot_be_added(conn):
 def test_list_collection_places_public_only_shows_only_approved_places(conn):
     curator = make_user(conn, "curator")
     collection_id = new_collection(conn, curator)
-    approved = a_place(conn, name=unique("B approved"), reviewer_id=curator)
+    type_code = unique("type")
+    approved = make_place(conn, unique("B approved"), make_neighbourhood(conn),
+                          make_place_type(conn, code=type_code), reviewer_id=curator,
+                          exact=("1960-01-01", "1990-01-01"))
     pending = a_place(conn, name=unique("A pending"))
     add_place(conn, collection_id, approved, curator, note="  Seen on the old map.  ")
     add_place(conn, collection_id, pending, curator)
@@ -220,6 +224,7 @@ def test_list_collection_places_public_only_shows_only_approved_places(conn):
     assert list(public_rows[0]) == PLACE_COLUMNS
     assert public_rows[0]["note"] == "Seen on the old map."
     assert public_rows[0]["review_status"] == "approved"
+    assert public_rows[0]["place_type_code"] == type_code
     assert public_rows[0]["added_by_username"] is not None
     assert public_rows[0]["valid_period"].lower.isoformat() == "1960-01-01"
     # the curator sees both, ordered by name ("A pending" before "B approved")

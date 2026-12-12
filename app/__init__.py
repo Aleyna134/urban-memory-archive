@@ -8,7 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
-from . import auth, periods
+from . import auth, display, periods
 
 
 def create_app() -> Flask:
@@ -31,6 +31,7 @@ def create_app() -> Flask:
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
 
     auth.init_app(app)
+    display.init_app(app)
     periods.init_app(app)
 
     from .blueprints import (admin, collections, duplicates, home, map_view, merges, moderation, place_types,

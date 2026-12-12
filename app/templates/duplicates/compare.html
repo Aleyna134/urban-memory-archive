@@ -36,10 +36,10 @@
       <dt>Type</dt><dd{% if side.type_name != other.type_name %} class="differs"{% endif %}>{{ side.type_name or "none" }}</dd>
       <dt>Address</dt>
       <dd{% if (side.address_text, side.neighbourhood_name) != (other.address_text, other.neighbourhood_name) %} class="differs"{% endif %}>
-        {{ side.address_text or "no street address" }}{% if side.neighbourhood_name %}, {{ side.neighbourhood_name }}, {{ side.district }}{% endif %}
+        {{ [side.address_text or "no street address", side.neighbourhood_name, side.district if side.neighbourhood_name] | address }}
       </dd>
       <dt>Lifetime</dt><dd{% if side|period != other|period %} class="differs"{% endif %}>{{ side|period }}</dd>
-      <dt>Description</dt><dd{% if side.description != other.description %} class="differs"{% endif %}>{{ side.description or "none" }}</dd>
+      <dt>Description</dt><dd{% if side.description != other.description %} class="differs"{% endif %}>{{ (side.description or "none") | without_demo }}</dd>
       <dt>Records</dt>
       <dd>
         {{ side.name_count }} name{{ "" if side.name_count == 1 else "s" }},
@@ -63,7 +63,7 @@
     <h3>Addresses</h3>
     <ul class="history-list">
       {% for address in history.addresses %}
-        <li>{{ address.address_text or "no street address" }}, {{ address.neighbourhood_name }}, {{ address.district }}
+        <li>{{ [address.address_text or "no street address", address.neighbourhood_name, address.district] | address }}
           <span class="muted">{{ address|period }}</span></li>
       {% else %}<li class="muted">none</li>{% endfor %}
     </ul>
