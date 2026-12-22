@@ -1,7 +1,6 @@
 -- feature: moderation
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Active places waiting for review, oldest first, with current name, type, neighbourhood, creator, age and lifetime.
 --
 -- Parameters: none

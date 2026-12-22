@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Publishes or unpublishes a collection and logs it in one statement; only an active curator or admin may.
 --
 -- Parameters

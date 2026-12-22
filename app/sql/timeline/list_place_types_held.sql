@@ -1,7 +1,6 @@
 -- feature: timeline
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: The distinct types a place has or has had, current type first, then in the order they were first held.
 --
 -- Parameters

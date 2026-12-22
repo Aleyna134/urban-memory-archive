@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Removes a place from a collection; the place itself is not changed.
 --
 -- Parameters

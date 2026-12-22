@@ -1,7 +1,6 @@
 -- feature: reports
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Place-type trend in one neighbourhood over the last 20 years, per type and year, with the change from the first to the last year.
 --
 -- Parameters

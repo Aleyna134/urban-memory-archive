@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DDL
--- author: agent
 -- description: Recomputes the rows of a published report view from the current data.
 --
 -- Parameters

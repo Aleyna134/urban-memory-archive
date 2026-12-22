@@ -1,7 +1,6 @@
 -- feature: submissions
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Approved memories and sources linked to one place, ordered by the date they come from.
 --
 -- Parameters

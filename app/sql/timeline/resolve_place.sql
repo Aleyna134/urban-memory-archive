@@ -1,7 +1,6 @@
 -- feature: timeline
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: The place a URL should show, the place itself or the place it was merged into.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: timeline
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: One place with its current name, type and address, its lifetime and its merge target, for the timeline page header.
 --
 -- Parameters

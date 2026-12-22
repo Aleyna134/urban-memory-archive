@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Places in one collection with their current name, type and neighbourhood, the curator's note and lifetime.
 --
 -- Parameters

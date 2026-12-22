@@ -1,7 +1,6 @@
 -- feature: submissions
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Creates a pending memory or source submitted by a user and returns its id.
 --
 -- Parameters

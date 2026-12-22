@@ -1,7 +1,6 @@
 -- feature: moderation
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The newest approve and reject decisions on submissions and places, read from the moderation log.
 --
 -- Parameters

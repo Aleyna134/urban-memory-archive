@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Detail fields already added to a place type, with who added them and when.
 --
 -- Parameters

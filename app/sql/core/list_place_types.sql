@@ -1,7 +1,6 @@
 -- feature: core
 -- owner: Both
 -- category: DQL
--- author: agent
 -- description: Place types for select boxes and filters; optionally including deactivated ones.
 --
 -- :include_inactive  false = only types that can still be assigned to a place

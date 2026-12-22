@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Published collections for the public page with the number of public places in each, newest first.
 --
 -- Parameters: none

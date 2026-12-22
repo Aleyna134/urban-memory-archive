@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Stores or clears one subtype detail value of a place.
 --
 -- Parameters

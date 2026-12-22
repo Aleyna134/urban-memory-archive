@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DDL
--- author: agent
 -- description: Creates the materialized view of a predefined report and fills it with the current data.
 --
 -- Parameters

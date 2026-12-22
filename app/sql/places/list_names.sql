@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Every name history row of a place (primary names and aliases) in timeline order.
 --
 -- Parameters

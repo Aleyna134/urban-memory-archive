@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Adds a type (cinema, bookshop, ...) with the period the place had it to a place's type history.
 --
 -- Parameters

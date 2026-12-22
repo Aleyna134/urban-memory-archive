@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The predefined report views, whether each is published as a materialized view, and when it was last refreshed.
 --
 -- Parameters: none

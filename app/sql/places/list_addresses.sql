@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Every address history row of a place, with its neighbourhood, in timeline order.
 --
 -- Parameters

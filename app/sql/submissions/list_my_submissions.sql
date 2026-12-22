@@ -1,7 +1,6 @@
 -- feature: submissions
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: One user's own submissions, newest first, with review outcome and linked places.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: duplicates
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Pairs of active places whose names are similar and whose current locations are close, best match first.
 --
 -- Parameters

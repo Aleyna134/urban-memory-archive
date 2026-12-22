@@ -1,7 +1,6 @@
 -- feature: merge
 -- owner: Both
 -- category: DQL
--- author: agent
 -- description: Merge history, newest first: who merged which place into which, when, and why.
 --
 -- Parameters

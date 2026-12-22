@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Query plan of the map's year filter, to show the effect of the GiST index place_possible_period.
 --
 -- Parameters: none. EXPLAIN cannot take bind parameters reliably, so the year

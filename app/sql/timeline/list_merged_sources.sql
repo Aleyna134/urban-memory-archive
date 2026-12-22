@@ -1,7 +1,6 @@
 -- feature: timeline
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: The places merged into a place, each with the name it had when it was merged, oldest merge first.
 --
 -- Parameters

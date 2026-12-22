@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Places created by one user, newest first, with their current name and review state.
 --
 -- Parameters

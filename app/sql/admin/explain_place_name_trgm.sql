@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Query plan of a name search, to show the effect of the trigram index place_name_trgm.
 --
 -- Parameters: none. EXPLAIN cannot take bind parameters reliably, so the search

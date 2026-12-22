@@ -1,7 +1,6 @@
 -- feature: merge
 -- owner: Both
 -- category: DQL
--- author: agent
 -- description: One merge for its detail page: who, when, source and target, note, and the source's complete pre-merge snapshot.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: reports
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Public places with no approved document, newspaper clipping or photo, with their lifetime and approved submission count.
 --
 -- Parameters: none

@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DDL
--- author: agent
 -- description: Creates the moderation log partition for one year and returns its table name.
 --
 -- Parameters

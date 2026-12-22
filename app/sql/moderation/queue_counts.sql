@@ -1,7 +1,6 @@
 -- feature: moderation
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Number of pending submissions and of pending active places, for the moderation page header.
 --
 -- Parameters: none

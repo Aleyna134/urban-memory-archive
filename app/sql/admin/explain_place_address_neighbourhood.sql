@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Query plan of a neighbourhood filter on addresses, to show the effect of the index place_address_neighbourhood.
 --
 -- Parameters: none. EXPLAIN cannot take bind parameters reliably, so the

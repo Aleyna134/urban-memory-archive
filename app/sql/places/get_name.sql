@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: One name history row of a place, for pre-filling its edit form.
 --
 -- Parameters

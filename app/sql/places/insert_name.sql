@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Adds a name (primary or alias) with the period it was in use to a place's name history.
 --
 -- Parameters

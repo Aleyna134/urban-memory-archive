@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Deactivates or reactivates a place type.
 --
 -- Parameters

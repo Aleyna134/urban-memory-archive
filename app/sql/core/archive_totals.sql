@@ -1,7 +1,6 @@
 -- feature: core
 -- owner: Both
 -- category: DQL
--- author: agent
 -- description: Headline counts for the landing page: public places, approved submissions, published collections.
 --
 -- A public place is active (not merged away) and approved by a curator.

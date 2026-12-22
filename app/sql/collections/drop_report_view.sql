@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DDL
--- author: agent
 -- description: Drops the materialized view of a published report; it can be published again later.
 --
 -- Parameters

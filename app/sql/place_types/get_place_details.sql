@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: The detail fields of a type with a place's current value for each, one row per form input.
 --
 -- Parameters

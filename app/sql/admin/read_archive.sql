@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The entries of an archived (detached) moderation log year, oldest first, with the actor's username.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Catalog fields that have not been added to a place type yet, for the "add field" form.
 --
 -- Parameters

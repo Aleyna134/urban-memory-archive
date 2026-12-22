@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The rows of a published report view, each as one JSON object whose keys are the view's columns in order.
 --
 -- Parameters

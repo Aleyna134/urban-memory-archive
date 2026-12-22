@@ -1,7 +1,6 @@
 -- feature: merge
 -- owner: Both
 -- category: DML
--- author: agent
 -- description: Merge one place into another with the database function merge_places and return the merge's id.
 --
 -- Parameters

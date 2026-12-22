@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Adds a new place type; the database validates the code.
 --
 -- Parameters

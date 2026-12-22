@@ -1,7 +1,6 @@
 -- feature: users
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Admin changes a user's role and logs it in one statement; the last active admin cannot be demoted.
 --
 -- Parameters

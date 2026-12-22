@@ -1,7 +1,6 @@
 -- feature: users
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Admin activates or deactivates a user; the last active admin cannot be deactivated.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The admin-managed indexes, whether each exists right now, and its size on disk.
 --
 -- Parameters: none

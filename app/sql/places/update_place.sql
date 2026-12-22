@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Replaces the lifetime and description of one place.
 --
 -- Parameters

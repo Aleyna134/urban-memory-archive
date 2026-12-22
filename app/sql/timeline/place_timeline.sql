@@ -1,7 +1,6 @@
 -- feature: timeline
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Every name, address and type row of a place plus its lifetime, as one ordered event list.
 --
 -- Parameters

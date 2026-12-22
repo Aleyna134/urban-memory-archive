@@ -1,7 +1,6 @@
 -- feature: submissions
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Links a submission to one place it is about.
 --
 -- Parameters

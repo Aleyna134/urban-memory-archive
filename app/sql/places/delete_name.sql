@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Removes one name history row of a place.
 --
 -- Parameters

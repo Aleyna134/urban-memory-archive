@@ -1,7 +1,6 @@
 -- feature: map
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: First and last year of the map's year selector, from the lifetimes of public places.
 --
 -- Parameters: none

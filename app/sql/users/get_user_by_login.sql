@@ -1,7 +1,6 @@
 -- feature: users
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The user a login name refers to (username or email, case-insensitive), with the password hash.
 --
 -- Parameters

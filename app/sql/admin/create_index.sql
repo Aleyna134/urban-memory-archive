@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DDL
--- author: agent
 -- description: Creates one of the predefined indexes, chosen by its code.
 --
 -- Parameters

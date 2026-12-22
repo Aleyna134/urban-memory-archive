@@ -1,7 +1,6 @@
 -- feature: moderation
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Approve or reject an active place; the triggers check the reviewer, stamp the time and write the log entry.
 --
 -- Parameters

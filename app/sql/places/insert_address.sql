@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Adds an address (neighbourhood, coordinates, optional street address) with its period to a place.
 --
 -- Parameters

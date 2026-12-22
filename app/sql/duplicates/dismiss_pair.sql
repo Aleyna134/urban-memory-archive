@@ -1,7 +1,6 @@
 -- feature: duplicates
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Record that two places are not the same place and log it, in one statement; only an active curator or admin can.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Every type history row of a place, with the type's code and name, in timeline order.
 --
 -- Parameters

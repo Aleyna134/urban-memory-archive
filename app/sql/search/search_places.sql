@@ -1,7 +1,6 @@
 -- feature: search
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Public places matching optional name, type, neighbourhood and year filters, best name match first.
 --
 -- Parameters (each filter NULL = no filter)

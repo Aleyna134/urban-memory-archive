@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Every place type, active or not, with how many places currently have it and how many detail fields it has.
 --
 -- Parameters: none

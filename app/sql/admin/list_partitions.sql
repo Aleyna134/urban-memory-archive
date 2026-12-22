@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Every year of the moderation log, attached as a partition or detached as an archive, with its number of rows.
 --
 -- Parameters: none

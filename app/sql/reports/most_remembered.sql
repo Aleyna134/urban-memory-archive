@@ -1,7 +1,6 @@
 -- feature: reports
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Public places with the most approved submissions, with the count of each submission kind.
 --
 -- Parameters

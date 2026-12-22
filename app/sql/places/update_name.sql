@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Changes one name history row of a place: the name, primary or alias, and its period.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DDL
--- author: agent
 -- description: Detaches a past year from the moderation log and keeps it as a readable archive table.
 --
 -- Parameters

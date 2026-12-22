@@ -1,7 +1,6 @@
 -- feature: users
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: One user by id, without the password hash; read on every request to load the logged-in user.
 --
 -- Parameters

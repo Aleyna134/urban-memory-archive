@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Creates a place with its lifetime and description; the new place is active and pending review.
 --
 -- Parameters

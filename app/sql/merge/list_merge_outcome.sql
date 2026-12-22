@@ -1,7 +1,6 @@
 -- feature: merge
 -- owner: Both
 -- category: DQL
--- author: agent
 -- description: What became of each name, address and type the source of a merge had: moved, demoted to alias, trimmed or dropped.
 --
 -- Parameters

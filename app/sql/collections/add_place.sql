@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Adds a place to a collection with an optional note; only an active curator or admin may.
 --
 -- Parameters

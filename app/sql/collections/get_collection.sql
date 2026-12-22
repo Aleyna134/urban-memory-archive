@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: One collection in any state, with its creator's username.
 --
 -- Parameters

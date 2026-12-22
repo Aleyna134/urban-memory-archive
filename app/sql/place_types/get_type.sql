@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: One place type by id, for the type's admin page.
 --
 -- Parameters

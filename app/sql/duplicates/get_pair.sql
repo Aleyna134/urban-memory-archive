@@ -1,7 +1,6 @@
 -- feature: duplicates
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Two places side by side for the comparison page, with the pair's name similarity, distance and dismissal state.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: submissions
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: One submission in full, with submitter, reviewer and linked places, for its detail page.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: map
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: Public places confirmed or possibly active in a year, with the name, address and type they had then.
 --
 -- Parameters

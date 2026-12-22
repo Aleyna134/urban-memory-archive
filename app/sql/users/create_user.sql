@@ -1,7 +1,6 @@
 -- feature: users
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Registers a new user; the role is left to the column default (contributor).
 --
 -- Parameters

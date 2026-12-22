@@ -1,7 +1,6 @@
 -- feature: moderation
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Pending memories and sources, oldest first, with submitter, age and linked places; optionally of one kind.
 --
 -- Parameters

@@ -1,7 +1,6 @@
 -- feature: submissions
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The places among a list of ids that the viewer may attach something to, with current name and neighbourhood, for the place pickers.
 --
 -- Parameters

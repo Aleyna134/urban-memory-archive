@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DDL
--- author: agent
 -- description: Adds a catalog field to a place type as a real column of its detail table, creating the table on first use.
 --
 -- Parameters

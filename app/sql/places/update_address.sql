@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Changes one address history row of a place: neighbourhood, coordinates, street address and period.
 --
 -- Parameters

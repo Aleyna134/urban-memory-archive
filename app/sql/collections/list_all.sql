@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Every collection, published or not, for the curator screen, with total and public place counts.
 --
 -- Parameters: none

@@ -1,7 +1,6 @@
 -- feature: users
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Number of active admins; lets the admin page explain why a role change or deactivation was refused.
 --
 -- Parameters: none

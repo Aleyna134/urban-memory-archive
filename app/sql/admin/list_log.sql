@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The live moderation log, newest first, optionally of one year, with the actor's username.
 --
 -- Parameters

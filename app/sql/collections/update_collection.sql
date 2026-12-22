@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Changes the title and description of a collection.
 --
 -- Parameters

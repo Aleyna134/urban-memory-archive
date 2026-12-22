@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Changes the note on one place of a collection.
 --
 -- Parameters

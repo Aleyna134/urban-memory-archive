@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DQL
--- author: agent
 -- description: One place with its lifetime and its current name, type and address, for the edit page.
 --
 -- Parameters

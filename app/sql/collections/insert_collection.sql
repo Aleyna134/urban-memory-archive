@@ -1,7 +1,6 @@
 -- feature: collections
 -- owner: Karaagac
 -- category: DML
--- author: agent
 -- description: Creates an unpublished collection and returns its id; only an active curator or admin may.
 --
 -- Parameters

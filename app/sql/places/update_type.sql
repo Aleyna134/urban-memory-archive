@@ -1,7 +1,6 @@
 -- feature: places
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Changes one type history row of a place: the type and its period.
 --
 -- Parameters

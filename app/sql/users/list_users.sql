@@ -1,7 +1,6 @@
 -- feature: users
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Users for the admin list, filtered by role, active flag and a username/email search.
 --
 -- Parameters (each one NULL = no filter)

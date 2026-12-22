@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: Query plan of the moderation queue, to show the effect of the index submission_status.
 --
 -- Parameters: none

@@ -1,7 +1,6 @@
 -- feature: admin
 -- owner: Karaagac
 -- category: DQL
--- author: agent
 -- description: The year the "create partition" form suggests: the first year from the current one on with no partition and no archive.
 --
 -- Parameters: none

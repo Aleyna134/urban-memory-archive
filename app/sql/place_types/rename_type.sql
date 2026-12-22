@@ -1,7 +1,6 @@
 -- feature: place_types
 -- owner: Yildiz
 -- category: DML
--- author: agent
 -- description: Changes the display name of a place type; its code and detail table stay as they are.
 --
 -- Parameters
