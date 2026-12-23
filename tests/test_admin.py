@@ -276,7 +276,8 @@ def test_create_then_drop_index(conn, code):
         "SELECT action FROM moderation_log WHERE note = %s AND actor_id = %s ORDER BY log_id",
         (code, admin),
     ).fetchall()
-    assert [a["action"] for a in actions] == ["index_created", "index_dropped"]
+    # start_without_index logs its own drop when the index already existed.
+    assert [a["action"] for a in actions][-2:] == ["index_created", "index_dropped"]
 
 
 def test_creating_an_existing_index_is_refused(conn):
