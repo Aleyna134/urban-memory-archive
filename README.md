@@ -102,7 +102,7 @@ data untouched.
 | `docs/SCHEMA_DECISIONS.md` | the database design and the reasoning behind it |
 | `docs/ER_DIAGRAM.md` | entity–relationship diagram |
 | `docs/QUERY_CATALOG.md` | index of every SQL statement the application runs |
-| `all_queries.sql` | the setup, schema, seed data and application queries in one file, for reading |
+| `all_queries.sql` | the application queries, then the database setup, schema and seed data, in one file, for reading |
 
 ## Structure
 
