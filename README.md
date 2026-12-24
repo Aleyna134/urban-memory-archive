@@ -113,6 +113,7 @@ app/
   auth.py              login, sessions, role checks
   periods.py           reading and describing exact / uncertain periods
   errors.py            turns database errors into readable messages
+  display.py           template filters that tidy stored text for display
   blueprints/          one module per feature (routes)
   sql/<feature>/       every SQL statement the application runs, one per file
   templates/  static/  pages, styles, scripts
@@ -122,8 +123,9 @@ db/
   seed/                reference data and demo data
   tests/               SQL-level tests of the schema
 tests/                 pytest: queries and pages against PostgreSQL
-scripts/               dbtool.py (reset | test), queries.py (check | catalog)
+scripts/               dbtool.py (reset | test), queries.py (check | catalog | bundle)
 docs/                  design decisions, ER diagram, query catalog
+all_queries.sql        generated listing of the project's SQL
 ```
 
 ### Finding a query
