@@ -98,9 +98,6 @@ data untouched.
 
 | File | Contents |
 | --- | --- |
-| `docs/PROPOSAL.md` | the approved project proposal |
-| `docs/PROPOSAL_COVERAGE.md` | for each of the 14 functionalities: its pages, its queries, the schema objects it uses |
-| `docs/DEMO_SCRIPT.md` | a click-by-click walk through all functionalities with the demo data |
 | `docs/SCHEMA_DECISIONS.md` | the database design and the reasoning behind it |
 | `docs/ER_DIAGRAM.md` | entity–relationship diagram |
 | `docs/QUERY_CATALOG.md` | index of every SQL statement the application runs |
@@ -124,7 +121,7 @@ db/
   tests/               SQL-level tests of the schema
 tests/                 pytest: queries and pages against PostgreSQL
 scripts/               dbtool.py (reset | test), queries.py (check | catalog)
-docs/                  proposal, coverage, design decisions, diagrams, catalog
+docs/                  design decisions, ER diagram, query catalog
 ```
 
 ### Finding a query
