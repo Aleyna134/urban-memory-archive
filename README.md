@@ -89,6 +89,7 @@ python scripts/dbtool.py test       # SQL-level tests of the schema (db/tests/)
 pytest                              # query and page tests against the real database
 python scripts/queries.py check     # every statement is in app/sql/ with a complete header
 python scripts/queries.py catalog   # regenerates docs/QUERY_CATALOG.md
+python scripts/queries.py bundle    # regenerates all_queries.sql
 ```
 
 All tests run inside transactions that are rolled back, so they leave the demo
@@ -101,6 +102,7 @@ data untouched.
 | `docs/SCHEMA_DECISIONS.md` | the database design and the reasoning behind it |
 | `docs/ER_DIAGRAM.md` | entity–relationship diagram |
 | `docs/QUERY_CATALOG.md` | index of every SQL statement the application runs |
+| `all_queries.sql` | the setup, schema, seed data and application queries in one file, for reading |
 
 ## Structure
 
