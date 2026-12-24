@@ -1,23 +1,9 @@
 -- feature: submissions
--- owner: Karaagac
 -- category: DML
 -- description: Links a submission to one place it is about.
 --
 -- Parameters
 --   :submission_id   the submission, normally just created by submissions/insert_submission
 --   :place_id        a place the submission is about
---
--- Result: none (one row inserted)
---
--- Called once per chosen place, inside the same transaction as the insert of
--- the submission. If any link is refused, the transaction rolls back and the
--- submission disappears together with the links already made: nothing is left
--- half-linked.
---
--- Rejected by the database, not checked here:
---   a place that has been merged into another    trigger submission_place_reject_merged
---                                                -> CheckViolation
---   the same place twice for one submission      primary key -> UniqueViolation
---   a place or submission that does not exist    foreign keys -> ForeignKeyViolation
 INSERT INTO submission_place (submission_id, place_id)
 VALUES (:submission_id, :place_id);

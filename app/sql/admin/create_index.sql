@@ -1,5 +1,4 @@
 -- feature: admin
--- owner: Karaagac
 -- category: DDL
 -- description: Creates one of the predefined indexes, chosen by its code.
 --
@@ -7,18 +6,4 @@
 --   :index_code   an index_code from managed_index (never an index name or
 --                 definition)
 --   :actor_id     the admin doing it
---
--- Result: one row with one column holding no value (the function returns
--- void); run it with db.execute
---
--- The DDL runs inside the database function create_managed_index. It takes the
--- complete CREATE INDEX statement from the managed_index catalog, which only a
--- migration writes, runs it, and writes an index_created entry to
--- moderation_log. Nothing from the request reaches the DDL except the code used
--- to look the statement up.
---
--- Rejected by the database:
---   the actor is not an active admin     -> InsufficientPrivilege
---   the code is not in the catalog       -> UndefinedObject
---   the index already exists             -> DuplicateObject
 SELECT create_managed_index(:index_code::text, :actor_id::bigint);

@@ -1,5 +1,4 @@
 -- feature: collections
--- owner: Karaagac
 -- category: DQL
 -- description: Places in one collection with their current name, type and neighbourhood, the curator's note and lifetime.
 --
@@ -8,33 +7,6 @@
 --   :public_only     true  = public page: only public places
 --                            (status 'active' and review_status 'approved')
 --                    false = curator screen: every active place, any review status
---
--- Result: one row per place in the collection
---   place_id
---   name                  current primary name (from place_current)
---   place_type_id, place_type                    current type
---   place_type_code       the current type's code (NULL if no type is recorded),
---                         which the page uses to pick the type's drawing
---   neighbourhood_id, district, neighbourhood    current address
---   review_status         'pending', 'approved' or 'rejected'
---   note                  the curator's note on this place in this collection
---   added_at
---   added_by_username     who added the place (NULL if that is not recorded)
---   valid_period, start_earliest, start_latest, end_earliest, end_latest, is_ongoing
---                         the place's lifetime as stored (exact period or
---                         uncertain bounds), for display with the period formatter
--- Order: current name, then place_id (a place without a name comes last).
---
--- How it is written
---   The current name, type and neighbourhood come from the view place_current,
---   which picks the most recent row of each history table. Type and
---   neighbourhood are LEFT JOINs because a place may have no type or address
---   recorded yet. EXPLAIN on the seed data shows the planner starting from the
---   collection's rows (Index Cond collection_id on collection_place_pkey) and
---   running the place_current lookups once per place found there, not for
---   every place in the archive. A merged place cannot be in a collection (merge_places moves
---   its collection rows to the target), so status = 'active' holds for every
---   row; it is written out because it is part of the rule for both screens.
 SELECT p.place_id,
        pc.name,
        pc.place_type_id,

@@ -1,20 +1,9 @@
 -- feature: places
--- owner: Yildiz
 -- category: DQL
 -- description: Every address history row of a place, with its neighbourhood, in timeline order.
 --
 -- Parameters
 --   :place_id   the place
---
--- Result: one row per address row
---   place_address_id, neighbourhood_id, district, neighbourhood_name,
---   latitude, longitude, address_text,
---   valid_period, start_earliest, start_latest, end_earliest, end_latest,
---   is_ongoing       the period as stored, for the period form and for
---                    describe_period
---
--- Order as in places/list_names: earliest possible start first (unknown
--- starts last), then the latest possible start, then the row id.
 SELECT pa.place_address_id,
        pa.neighbourhood_id,
        nb.district,

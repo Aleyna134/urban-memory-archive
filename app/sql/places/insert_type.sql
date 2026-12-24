@@ -1,5 +1,4 @@
 -- feature: places
--- owner: Yildiz
 -- category: DML
 -- description: Adds a type (cinema, bookshop, ...) with the period the place had it to a place's type history.
 --
@@ -10,16 +9,6 @@
 --   :is_exact, :valid_start, :valid_end, :start_earliest, :start_latest,
 --   :end_earliest, :end_latest, :is_ongoing
 --                    when the place had this type, as in places/insert_place
---
--- Result: one row
---   place_type_assignment_id
---
--- Rejected by the database, not checked here
---   two types of the place certain on the same day:
---     exclusion constraint place_type_assignment_no_overlap   -> ExclusionViolation
---   an invalid period: place_type_assignment_period_ck        -> CheckViolation
---   an unknown type: foreign key                              -> ForeignKeyViolation
---   a merged place: trigger place_type_assignment_reject_merged -> CheckViolation
 INSERT INTO place_type_assignment (place_id,
                                    place_type_id,
                                    created_by,

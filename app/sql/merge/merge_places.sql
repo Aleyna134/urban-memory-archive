@@ -1,5 +1,4 @@
 -- feature: merge
--- owner: Both
 -- category: DML
 -- description: Merge one place into another with the database function merge_places and return the merge's id.
 --
@@ -8,19 +7,4 @@
 --   :target_id   the place that remains and receives the source's records
 --   :actor_id    the curator or admin merging
 --   :note        the curator's reason, may be NULL
---
--- Result: one row
---   merge_id     the new place_merge row (for the detail page)
---
--- Everything happens inside merge_places (db/migrations/003_merge.sql): role
--- check, locking, the review-status rules, the snapshot, moving or trimming
--- names, addresses and types, re-pointing links, and the log entry. The
--- application calls this inside db.transaction(), so the merge and anything
--- else the request does commit or roll back together.
---
--- Refused by the database (nothing is changed)
---   actor not an active curator or admin            InsufficientPrivilege
---   source = target, a place not active, a
---   rejected place, an approved source into a
---   pending target                                  CheckViolation
 SELECT merge_places(:source_id::bigint, :target_id::bigint, :actor_id::bigint, :note::text) AS merge_id;

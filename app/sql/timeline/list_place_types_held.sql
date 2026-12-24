@@ -1,25 +1,9 @@
 -- feature: timeline
--- owner: Yildiz
 -- category: DQL
 -- description: The distinct types a place has or has had, current type first, then in the order they were first held.
 --
 -- Parameters
 --   :place_id   the place
---
--- Result: one row per type that appears in the place's type history; no rows
--- when it has none
---   place_type_id, name, code
---   is_current       true for the type the place has now (from place_current)
---
--- The page shows the subtype details of each of these types with
--- place_types/get_place_details: a cinema that became an arcade keeps its
--- screen count.
---
--- A place can hold the same type in several periods (a cinema, then a shop,
--- then a cinema again), so the assignment rows are grouped by type. Within
--- the types that are not current, the order is by the earliest possible start
--- of any of their periods, min(lower(possible_period)); a type held only in
--- periods with an unknown start comes last.
 SELECT pt.place_type_id,
        pt.name,
        pt.code,

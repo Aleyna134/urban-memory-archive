@@ -1,5 +1,4 @@
 -- feature: places
--- owner: Yildiz
 -- category: DML
 -- description: Changes one address history row of a place: neighbourhood, coordinates, street address and period.
 --
@@ -11,13 +10,6 @@
 --   :is_exact, :valid_start, :valid_end, :start_earliest, :start_latest,
 --   :end_earliest, :end_latest, :is_ongoing
 --                      the new period, as in places/insert_place
---
--- Result: one row when the row was changed, no row when no row with that id
--- belongs to that place
---   place_address_id
---
--- The row is matched on both ids, so a row of another place is never changed.
--- The same database rules as in places/insert_address apply.
 UPDATE place_address
 SET neighbourhood_id = :neighbourhood_id::bigint,
     latitude         = :latitude::double precision,

@@ -1,10 +1,10 @@
 -- feature: core
--- owner: Both
 -- category: DQL
 -- description: Place types for select boxes and filters; optionally including deactivated ones.
 --
--- :include_inactive  false = only types that can still be assigned to a place
---                    true  = every type (filters over historical data need them)
+-- Parameters
+--   :include_inactive   true = every type, false = only types that can still be
+--                       assigned to a place
 SELECT place_type_id,
        code,
        name,

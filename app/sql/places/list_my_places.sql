@@ -1,24 +1,9 @@
 -- feature: places
--- owner: Yildiz
 -- category: DQL
 -- description: Places created by one user, newest first, with their current name and review state.
 --
 -- Parameters
 --   :user_id   the creator
---
--- Result: one row per place the user created, in any status
---   place_id, current_name, status, review_status, created_at,
---   merged_into_id, merged_into_name
---
--- This lets a contributor find their own pending places (which are not public
--- and do not appear in search) and see which were approved or rejected.
---
--- A merged place has no history rows left (merge_places moved them to the
--- target), so its current_name is NULL; merged_into_name is the target's
--- current name, so the list can still say what became of it.
---
--- Places created in one transaction share created_at (now() is the
--- transaction start), so place_id breaks the tie: a higher id is newer.
 SELECT p.place_id,
        cur.name          AS current_name,
        p.status,

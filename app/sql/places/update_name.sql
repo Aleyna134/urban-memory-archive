@@ -1,5 +1,4 @@
 -- feature: places
--- owner: Yildiz
 -- category: DML
 -- description: Changes one name history row of a place: the name, primary or alias, and its period.
 --
@@ -11,18 +10,6 @@
 --   :is_exact, :valid_start, :valid_end, :start_earliest, :start_latest,
 --   :end_earliest, :end_latest, :is_ongoing
 --                    the new period, as in places/insert_place
---
--- Result: one row when the row was changed, no row when no row with that id
--- belongs to that place
---   place_name_id
---
--- The row is matched on both ids. A form that posts the id of another place's
--- row (by mistake or on purpose) changes nothing.
---
--- All six temporal columns are written, so switching modes clears the old
--- ones. The same database rules as in places/insert_name apply: overlapping
--- certain primary names -> ExclusionViolation; invalid period, blank name or a
--- merged place -> CheckViolation.
 UPDATE place_name
 SET name           = btrim(:name::text),
     is_primary     = :is_primary,

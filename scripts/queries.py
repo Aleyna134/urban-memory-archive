@@ -23,10 +23,9 @@ from app.queries import params_of  # noqa: E402
 
 SQL_DIR = ROOT / "app" / "sql"
 CATALOG = ROOT / "docs" / "QUERY_CATALOG.md"
-FIELDS = ("feature", "owner", "category", "description")
+FIELDS = ("feature", "category", "description")
 FEATURES = ("core", "places", "search", "map", "timeline", "duplicates", "merge", "place_types",
             "users", "submissions", "moderation", "reports", "collections", "admin")
-OWNERS = {"Yildiz", "Karaagac", "Both"}
 CATEGORIES = {"DQL", "DML", "DDL"}
 
 SQL_IN_PYTHON = re.compile(
@@ -62,8 +61,6 @@ def load_queries() -> tuple[list[dict], list[str]]:
             errors.append(f"{rel}: feature '{h['feature']}' does not match its folder '{folder}'")
         if len(path.relative_to(SQL_DIR).parts) != 2:
             errors.append(f"{rel}: queries live directly in app/sql/<feature>/")
-        if h.get("owner") and h["owner"] not in OWNERS:
-            errors.append(f"{rel}: owner must be one of {sorted(OWNERS)}")
         cats = {c.strip() for c in h.get("category", "").split(",") if c.strip()}
         if cats and not cats <= CATEGORIES:
             errors.append(f"{rel}: category must be drawn from {sorted(CATEGORIES)}")
@@ -104,11 +101,11 @@ def write_catalog(rows: list[dict]) -> None:
         "",
         "Each query is the file `app/sql/<Query>.sql`.",
         "",
-        "| Query | Feature | Owner | Category | Parameters | Description |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Query | Feature | Category | Parameters | Description |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for r in rows:
-        out.append("| `{name}` | {feature} | {owner} | {category} | {params} | {description} |"
+        out.append("| `{name}` | {feature} | {category} | {params} | {description} |"
                    .format(**{k: r.get(k, "") for k in (*FIELDS, "name", "params")}))
     CATALOG.parent.mkdir(exist_ok=True)
     CATALOG.write_text("\n".join(out) + "\n", encoding="utf-8")

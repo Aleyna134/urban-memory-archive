@@ -1,24 +1,8 @@
 -- feature: collections
--- owner: Karaagac
 -- category: DQL
 -- description: Every collection, published or not, for the curator screen, with total and public place counts.
 --
 -- Parameters: none
---
--- Result: one row per collection
---   collection_id, title, description, is_published, published_at, created_at
---   creator_username     username of the curator who created the collection
---   place_count          all places in the collection, whatever their review state
---   public_place_count   of those, the public ones (status 'active' and
---                        review_status 'approved'); the rest are not shown on
---                        the public page
--- Order: created_at descending, then collection_id descending.
---
--- How it is written
---   Same shape as collections/list_published without the is_published filter.
---   count(cp.place_id) counts every joined place row; the FILTER clause
---   narrows the second count to public places. A collection without places
---   gets 0 for both because of the LEFT JOINs.
 SELECT c.collection_id,
        c.title,
        c.description,

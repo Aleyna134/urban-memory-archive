@@ -1,5 +1,4 @@
 -- feature: places
--- owner: Yildiz
 -- category: DML
 -- description: Changes one type history row of a place: the type and its period.
 --
@@ -10,13 +9,6 @@
 --   :is_exact, :valid_start, :valid_end, :start_earliest, :start_latest,
 --   :end_earliest, :end_latest, :is_ongoing
 --                              the new period, as in places/insert_place
---
--- Result: one row when the row was changed, no row when no row with that id
--- belongs to that place
---   place_type_assignment_id
---
--- The row is matched on both ids, so a row of another place is never changed.
--- The same database rules as in places/insert_type apply.
 UPDATE place_type_assignment
 SET place_type_id  = :place_type_id::bigint,
     valid_period   = CASE WHEN :is_exact THEN daterange(:valid_start::date, :valid_end::date, '[)') END,

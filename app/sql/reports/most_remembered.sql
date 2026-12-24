@@ -1,36 +1,10 @@
 -- feature: reports
--- owner: Karaagac
 -- category: DQL
 -- description: Public places with the most approved submissions, with the count of each submission kind.
 --
 -- Parameters
 --   :limit   maximum number of places (top N); NULL = all places with at least
 --            one approved submission
---
--- Result: one row per public place with at least one approved submission
---   place_id
---   name                       current primary name (place_current)
---   place_type                 current type name
---   neighbourhood, district    current address
---   submission_count           approved submissions linked to the place
---   memory_count, oral_account_count, photo_count, document_count,
---   newspaper_clipping_count   the same count split by submission kind; they
---                              add up to submission_count
--- Order: submission_count descending, then name, then place_id, so that places
--- with equal counts always come out in the same order and LIMIT cuts the list
--- at the same place every time.
---
--- Public places only: status 'active' and review_status 'approved'. Pending
--- and rejected submissions are not counted. A submission linked to several
--- places counts once for each of them. A merged place is not listed: the merge
--- re-points its submission links to the target, where they are counted.
---
--- approved_count aggregates the links first, one row per place, and only then
--- joins the names and addresses, so place_current is read once per counted
--- place rather than once per submission. count(*) FILTER (WHERE ...) counts the
--- rows of the group that satisfy the condition, which gives the breakdown by
--- kind in the same pass as the total. The inner join with approved_count is
--- what leaves out places with no approved submission.
 WITH approved_count AS (
     SELECT sp.place_id,
            count(*)                                               AS submission_count,

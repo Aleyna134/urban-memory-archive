@@ -1,38 +1,9 @@
 -- feature: collections
--- owner: Karaagac
 -- category: DQL
 -- description: The rows of a published report view, each as one JSON object whose keys are the view's columns in order.
 --
 -- Parameters
 --   :view_code   a view_code from report_view
---
--- Result: one row per row of the materialized view
---   row   a JSON object {"column": value, ...}; psycopg turns it into a Python
---         dict whose keys keep the view's column order, so the page can build
---         the table header from the first row's keys
--- Order: the order in which read_report_view returned the rows (see below).
---
--- Why a function
---   The report views have different columns, and a query file cannot name a
---   table chosen at run time without building SQL from a string. The database
---   function read_report_view looks the view name up in report_view_status,
---   accepts it only when the view is published, and returns each row as json.
---   json rather than jsonb, because jsonb reorders object keys and json keeps
---   them as written.
---
--- Why WITH ORDINALITY
---   A set-returning function in FROM can be given WITH ORDINALITY, which adds
---   a number counting the rows in the order the function produced them.
---   ORDER BY on that number keeps exactly that order through this query; it
---   does not sort the rows by any column. read_report_view reads the
---   materialized view without an ORDER BY of its own, so the order it returns
---   is the order the rows were stored in when the view was last built or
---   refreshed, which is the order given by the ORDER BY at the end of the
---   view's definition.
---
--- Rejected by the database:
---   the view is not published (or the code is unknown)
---                                -> ObjectNotInPrerequisiteState
 SELECT r.view_row AS row
 FROM read_report_view(:view_code) WITH ORDINALITY AS r (view_row, row_number)
 ORDER BY r.row_number;

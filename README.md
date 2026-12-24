@@ -130,7 +130,7 @@ docs/                  proposal, coverage, design decisions, diagrams, catalog
 ### Finding a query
 
 Each file in `app/sql/<feature>/` holds one statement and starts with a header
-naming its feature, owner, SQL category and purpose. Python refers to it by
+naming its feature, SQL category, purpose and parameters. Python refers to it by
 path — `db.fetch_all("search/search_places", year=1985)` runs
 `app/sql/search/search_places.sql` — so the route that uses a query and the
 file that holds it can always be found from one another.
